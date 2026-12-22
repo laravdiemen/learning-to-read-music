@@ -1,5 +1,7 @@
 /**
- * staff.js — Tekent de notenbalk met één noot erop (als SVG).
+ * staff.js — Tekent de dubbele notenbalk (viool boven, bas onder) met één
+ * noot erop, als SVG. Beide balken staan er altijd, ook als je maar één
+ * sleutel oefent; de noot staat op de balk van zijn eigen sleutel.
  *
  * Posities: "step" is hoeveel halve lijnafstanden de noot boven de onderste
  * lijn staat (0 = onderste lijn, 1 = eerste vak, ... 8 = bovenste lijn).
@@ -11,11 +13,16 @@ import { settings, pool } from './store.js';
 const svg = document.getElementById('staff');
 
 const GAP = 14;      // afstand tussen twee lijnen
-const BOTTOM = 150;  // y van de onderste lijn
 const NOTE_X = 215;  // x van de noot
 const WIDTH = 360;
+const STAFF_GAP = 6 * GAP; // ruimte tussen de twee balken, genoeg voor hulplijnen
+const BOTTOM = {     // y van de onderste lijn per balk
+  treble: 150,
+  bass: 150 + 4 * GAP + STAFF_GAP,
+};
+const TOP = BOTTOM.treble - 4 * GAP; // bovenste lijn van de vioolbalk
 
-const yFor = (step) => BOTTOM - step * GAP / 2;
+const yFor = (clef, step) => BOTTOM[clef] - step * GAP / 2;
 
 let view = [55, 190]; // zichtbaar stuk: [boven, onder]
 
@@ -25,12 +32,12 @@ let view = [55, 190]; // zichtbaar stuk: [boven, onder]
  */
 export function fitView() {
   const accidentalRoom = settings.acc ? 6 : 0;
-  let top = BOTTOM - 4 * GAP - 27;
-  let bottom = BOTTOM + 25;
+  let top = TOP - 27;
+  let bottom = BOTTOM.bass + 25;
 
   for (const note of pool()) {
     const step = note.d - CLEFS[note.c].base;
-    const y = yFor(step);
+    const y = yFor(note.c, step);
     const stemUp = step < 4;
     top = Math.min(top, y - (stemUp ? 52 : 9) - accidentalRoom);
     bottom = Math.max(bottom, y + (stemUp ? 9 : 52) + accidentalRoom);
@@ -47,21 +54,27 @@ const ledger = (y) => `<line class="st" x1="${NOTE_X - 17}" x2="${NOTE_X + 17}" 
  * antwoord (dan kleurt de noot en staat de naam erbij).
  */
 export function drawStaff(question, state = '') {
-  const clef = CLEFS[question.c];
-  const step = question.d - clef.base;
-  const y = yFor(step);
+  const step = question.d - CLEFS[question.c].base;
+  const y = yFor(question.c, step);
 
   let staff = '';
-  for (let i = 0; i < 5; i++) {
-    staff += `<line class="ln" x1="16" x2="344" y1="${BOTTOM - i * GAP}" y2="${BOTTOM - i * GAP}"/>`;
+  for (const c of ['treble', 'bass']) {
+    for (let i = 0; i < 5; i++) {
+      staff += `<line class="ln" x1="16" x2="344" y1="${BOTTOM[c] - i * GAP}" y2="${BOTTOM[c] - i * GAP}"/>`;
+    }
+    staff += `<text class="gl" x="22" y="${BOTTOM[c]}" font-size="61">${CLEFS[c].glyph}</text>`;
   }
-  staff += `<text class="gl" x="22" y="${BOTTOM}" font-size="61">${clef.glyph}</text>`;
+  // Verticale lijn en accolade links, die de twee balken verbinden
+  const mid = (TOP + BOTTOM.bass) / 2;
+  const h = BOTTOM.bass - TOP;
+  staff += `<line class="ln" x1="16" x2="16" y1="${TOP}" y2="${BOTTOM.bass}"/>`;
+  staff += `<path class="br" d="M13 ${TOP} Q7 ${TOP} 7 ${TOP + h * 0.12} L7 ${mid - h * 0.08} Q7 ${mid} 3 ${mid} Q7 ${mid} 7 ${mid + h * 0.08} L7 ${BOTTOM.bass - h * 0.12} Q7 ${BOTTOM.bass} 13 ${BOTTOM.bass}"/>`;
 
   let note = `<g class="nt ${state}">`;
 
   // Hulplijnen onder en boven de balk
-  for (let k = -2; k >= step; k -= 2) note += ledger(yFor(k));
-  for (let k = 10; k <= step; k += 2) note += ledger(yFor(k));
+  for (let k = -2; k >= step; k -= 2) note += ledger(yFor(question.c, k));
+  for (let k = 10; k <= step; k += 2) note += ledger(yFor(question.c, k));
 
   // Stok: vanaf de middelste lijn omlaag, daaronder omhoog
   note += step >= 4

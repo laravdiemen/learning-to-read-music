@@ -167,6 +167,7 @@ input:focus-visible {
 }
 
 #staff .ln { stroke: var(--ink); stroke-width: 1.3; }
+#staff .br { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 #staff .gl { fill: var(--ink); font-family: "Noto Music", serif; }
 #staff .hd { fill: var(--ink); transition: fill .2s; }
 #staff .st { stroke: var(--ink); stroke-width: 1.6; }
