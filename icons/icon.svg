@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- App-icoon: een kwartnoot op een notenbalk, op zwart, met de rode viltstrook erboven (zoals in de app). -->
+  <!-- crispEdges: rechte lijnen precies op de pixels, zodat ze ook klein scherp blijven. -->
+  <g shape-rendering="crispEdges">
+    <rect width="1024" height="1024" fill="#141518"/>
+    <rect width="1024" height="64" fill="#ff5a6e"/>
+    <g fill="#77787c">
+      <rect x="208" width="608" y="387" height="10"/>
+      <rect x="208" width="608" y="467" height="10"/>
+      <rect x="208" width="608" y="547" height="10"/>
+      <rect x="208" width="608" y="627" height="10"/>
+      <rect x="208" width="608" y="707" height="10"/>
+    </g>
+  </g>
+  <ellipse cx="490" cy="632" rx="62" ry="44" fill="#ffffff" transform="rotate(-22 490 632)"/>
+  <rect x="528" width="20" y="320" height="306" rx="4" fill="#ffffff"/>
+</svg>

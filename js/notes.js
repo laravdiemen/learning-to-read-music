@@ -1,0 +1,98 @@
+/**
+ * notes.js — Alles over noten: namen, sleutels en toonhoogtes.
+ *
+ * Een noot is hier een "stap" (d): het aantal witte toetsen vanaf C0.
+ * Dus d = octaaf * 7 + letter, met letter 0 = C, 1 = D, ... 6 = B.
+ * De centrale C (C4) is d = 28.
+ * Een voorteken (a) is +1 (kruis, ♯), -1 (mol, ♭) of 0.
+ */
+
+const LETTERS = 'CDEFGAB';
+const SEMITONES = [0, 2, 4, 5, 7, 9, 11]; // halve tonen boven C per letter
+const PITCH_CLASS_NAMES = ['C', 'Cis', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'Bes', 'B'];
+
+export const MIDDLE_C = 28;
+
+/**
+ * De twee sleutels.
+ * base:    de stap op de onderste lijn van de balk
+ * min/max: welke noten je kunt kiezen
+ * presets: snelkeuzes, als [naam, van, tot] of [naam, [losse stappen]]
+ */
+export const CLEFS = {
+  treble: {
+    name: 'Vioolsleutel',
+    glyph: '𝄞',
+    base: 30,
+    min: 25,
+    max: 42,
+    presets: [
+      ['Rond centrale C', 28, 32],
+      ['Op de balk', 30, 38],
+      ['Lijnen', [30, 32, 34, 36, 38]],
+      ['Vakken', [31, 33, 35, 37]],
+      ['Alles', 25, 42],
+    ],
+  },
+  bass: {
+    name: 'Bassleutel',
+    glyph: '𝄢',
+    base: 18,
+    min: 14,
+    max: 31,
+    presets: [
+      ['Rond centrale C', 24, 28],
+      ['Op de balk', 18, 26],
+      ['Lijnen', [18, 20, 22, 24, 26]],
+      ['Vakken', [19, 21, 23, 25]],
+      ['Alles', 14, 31],
+    ],
+  },
+};
+
+/** Alle gehele getallen van a tot en met b. */
+export const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+export const octave = (d) => Math.floor(d / 7);
+
+export const letter = (d) => LETTERS[d % 7];
+
+/** MIDI-nummer van een noot (centrale C = 60). */
+export const midi = (d, a) => 12 * (octave(d) + 1) + SEMITONES[d % 7] + a;
+
+/** Nederlandse naam: C, Cis, Des, Es, As, ... */
+export function noteName(d, a) {
+  const index = d % 7;
+  const name = LETTERS[index];
+  if (a > 0) return name + 'is';
+  if (a < 0) {
+    if (index === 2) return 'Es';
+    if (index === 5) return 'As';
+    return name + 'es';
+  }
+  return name;
+}
+
+/** Wetenschappelijke naam: C4, F♯3, B♭2, ... */
+export const scientificName = (d, a) => LETTERS[d % 7] + (a > 0 ? '♯' : a < 0 ? '♭' : '') + octave(d);
+
+/** Naam van een toets op het klavier (MIDI), met of zonder octaafnummer. */
+export function midiName(m, withOctave) {
+  const name = PITCH_CLASS_NAMES[((m % 12) + 12) % 12];
+  return withOctave ? name + (Math.floor(m / 12) - 1) : name;
+}
+
+/**
+ * Welke voortekens bij deze noot passen: geen Eis/Bis (die zijn F en C)
+ * en geen Ces/Fes (die zijn B en E).
+ */
+export function possibleAccidentals(d) {
+  const index = d % 7;
+  const options = [];
+  if (index !== 2 && index !== 6) options.push(1);
+  if (index !== 0 && index !== 3) options.push(-1);
+  return options;
+}
+
+/** Zelfde toets, als je het octaaf negeert? */
+export const samePitchClass = (m1, m2) => ((m1 - m2) % 12 + 12) % 12 === 0;

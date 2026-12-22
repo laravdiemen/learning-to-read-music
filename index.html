@@ -1,262 +1,94 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Noten leren lezen</title>
-<meta name="claude:search" content="Een oefenpagina om pianonoten te leren lezen op de notenbalk, in viool- en bassleutel. Je ziet steeds één noot en klikt de juiste toets aan op een pianoklavier. Je stelt zelf in welke noten voorkomen, met optioneel kruizen en mollen. Lijkt op een flashcard-app of notenlees-trainer.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-music@5.3.2/index.css">
-<style>
-/* VOICE: rustig, bemoedigend, als een goede pianoleraar.
-   IDEA: een bladzijde uit een lesboek: één grote notenbalk, eronder het klavier.
-   PICTURE: de notenbalk met de noot zelf, groot, met een echt klavier eronder.
-   COLOUR and TYPE: wit papier, zwarte inkt, vilt-rood als accent (de rode viltstrook van een piano); Fraunces + Inter.
-   LAYOUT: oefening bovenaan, instellingen daaronder in kaarten per sleutel, statistiek onderaan. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141518);--paper:light-dark(#f6f5f2,#1d1f24);--ink:light-dark(#151515,#ecebe7);--mute:light-dark(#5d5d62,#a5a6ad);--line:light-dark(#d9d8d3,#34363d);--acc:light-dark(#b0122b,#ff5a6e);--ok:light-dark(#17803d,#4ad27c);--bad:light-dark(#c4241b,#ff6b5e);--key:light-dark(#fff,#f3f2ee);--keyb:light-dark(#151515,#0b0b0d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
-.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
-button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.scroll{overflow-x:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141518">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Noten">
+  <meta name="description" content="Oefen pianonoten lezen op de notenbalk, in viool- en bassleutel.">
+  <title>Noten leren lezen</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<style>
-.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:14px}
-h1{font-size:clamp(30px,4.5vw,44px)}
-.score{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:15px}.score b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
-.stage{background:var(--paper);border-radius:18px;padding:clamp(10px,2vw,22px);border-top:6px solid var(--acc)}
-#staff{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
-#staff .ln{stroke:var(--ink);stroke-width:1.3}#staff .gl{fill:var(--ink);font-family:'Noto Music',serif}
-#staff .hd{fill:var(--ink);transition:fill .2s}#staff .ok .hd,#staff .ok .gl2{fill:var(--ok)}#staff .bad .hd,#staff .bad .gl2{fill:var(--bad)}
-#staff .st{stroke:var(--ink);stroke-width:1.6}#staff .ok .st{stroke:var(--ok)}#staff .bad .st{stroke:var(--bad)}
-#staff .nt{animation:in .28s ease-out}@keyframes in{from{opacity:0;transform:translateX(22px)}}
-#staff .lbl{font:700 17px Inter,sans-serif;fill:var(--ink);stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}#staff .ok .lbl{fill:var(--ok)}#staff .bad .lbl{fill:var(--bad)}
-.fb{text-align:center;min-height:30px;font-size:19px;font-weight:600;margin:0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
-.hint{text-align:center;color:var(--mute);font-size:14px;margin:2px 0 0}
-</style>
-<section class="band first"><div class="wrap">
-  <div class="top">
-    <h1>Noten leren lezen</h1>
-    <div class="score" aria-live="polite"><span><b id="sOk">0</b>goed</span><span><b id="sBad">0</b>fout</span><span><b id="sStreak">0</b>op rij</span><span><b id="sTime">–</b>gem. tijd</span></div>
-  </div>
-  <div class="stage">
-    <svg id="staff" viewBox="0 55 360 135" role="img" aria-label="Notenbalk met de noot om te raden"></svg>
-    <div class="fb" id="fb" aria-live="assertive"></div>
-    <p class="hint" id="hint">Klik op de juiste toets op het klavier.</p>
-  </div>
-</div></section>
+  <!-- Oefening: de notenbalk met de noot om te raden -->
+  <section class="band first">
+    <div class="wrap">
+      <div class="top">
+        <h1>Noten leren lezen</h1>
+        <div class="score" aria-live="polite">
+          <span><b id="sOk">0</b>goed</span>
+          <span><b id="sBad">0</b>fout</span>
+          <span><b id="sStreak">0</b>op rij</span>
+          <span><b id="sTime">–</b>gem. tijd</span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg id="staff" viewBox="0 55 360 135" role="img" aria-label="Notenbalk met de noot om te raden"></svg>
+        <div class="fb" id="fb" aria-live="assertive"></div>
+        <p class="hint" id="hint">Klik op de juiste toets op het klavier.</p>
+      </div>
+    </div>
+  </section>
 
-<style>
-.kb-band{padding-top:clamp(14px,2vw,24px)}.first{padding-bottom:0}
-.kbw{max-width:var(--max,100%);margin:0 auto}
-.felt{height:6px;background:var(--acc);border-radius:3px 3px 0 0}
-.kb{position:relative;display:flex;height:clamp(140px,22vw,170px);user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.kb .w{flex:1 1 0;border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px;background:var(--key);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 8px;font-size:12px;color:#777;position:relative}
-.kb .b{position:absolute;top:0;height:60%;transform:translateX(-50%);background:var(--keyb);border-radius:0 0 5px 5px;border:0;z-index:2;padding:0}
-.kb .w:hover{background:light-dark(#f2f2f2,#e2e1dc)}.kb .b:hover{background:#3a3a3a}
-.kb .hit{background:var(--ok)!important;color:#fff}.kb .miss{background:var(--bad)!important;color:#fff}
-.kb .mc::before{content:"";position:absolute;bottom:30px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
-</style>
-<section class="band kb-band"><div class="wrap" id="kbWrap"><div class="kbw" id="kbw"><div class="felt"></div><div class="kb" id="kb" aria-label="Pianoklavier"></div></div></div></section>
+  <!-- Klavier (wordt getekend door js/keyboard.js) -->
+  <section class="band kb-band">
+    <div class="wrap" id="kbWrap">
+      <div class="kbw" id="kbw">
+        <div class="felt"></div>
+        <div class="kb" id="kb" aria-label="Pianoklavier"></div>
+      </div>
+    </div>
+  </section>
 
-<style>
-.set{background:var(--paper)}
-h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
-.sub{color:var(--mute);margin:0 0 18px;max-width:65ch}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
-.card{background:var(--bg);border-radius:14px;padding:18px;border:1px solid var(--line)}
-.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.ch h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}.ch h3 span{font-family:'Noto Music',serif;font-size:30px;line-height:1}
-.sw{position:relative;width:52px;height:30px;flex:none}.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.sw i{position:absolute;inset:0;border-radius:15px;background:var(--line);transition:.2s;pointer-events:none}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-.sw input:checked+i{background:var(--acc)}.sw input:checked+i::after{transform:translateX(22px)}
-.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.pre button{border:1px solid var(--line);background:transparent;border-radius:20px;padding:6px 12px;font-size:14px;min-height:36px}.pre button:hover{border-color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{width:50px;height:44px;border-radius:9px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px;line-height:1.05;padding:0}
-.chips button small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chips button[aria-pressed=true] small{color:inherit;opacity:.7}
-.card.off .chips,.card.off .pre{opacity:.4}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 24px;margin-top:16px}
-.opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.opt p{margin:0;font-size:15px}.opt p small{display:block;color:var(--mute);font-size:13px}
-.warn{color:var(--bad);font-weight:600;margin:12px 0 0;min-height:1em}
-</style>
-<section class="band set"><div class="wrap">
-  <h2>Welke noten wil je oefenen?</h2>
-  <p class="sub">Zet een sleutel aan en tik de noten aan die erin moeten komen. Begin klein, bijvoorbeeld met C tot G rond de centrale C, en breid uit zodra het vlot gaat. C4 is de centrale C.</p>
-  <div class="cards" id="cards"></div>
-  <p class="warn" id="warn"></p>
-  <div class="opts">
-    <div class="opt"><p>Kruizen en mollen<small>Ook ♯ en ♭ voor de noot, speel je op de zwarte toetsen</small></p><label class="sw"><input type="checkbox" id="optAcc"><i></i></label></div>
-    <div class="opt"><p>Geluid<small>Speel de noot af na je antwoord</small></p><label class="sw"><input type="checkbox" id="optSound"><i></i></label></div>
-  </div>
-</div></section>
+  <!-- Instellingen (kaarten getekend door js/settings-view.js) -->
+  <section class="band set">
+    <div class="wrap">
+      <h2>Welke noten wil je oefenen?</h2>
+      <p class="sub">Zet een sleutel aan en tik de noten aan die erin moeten komen. Begin klein, bijvoorbeeld met C tot G rond de centrale C, en breid uit zodra het vlot gaat. C4 is de centrale C.</p>
+      <div class="cards" id="cards"></div>
+      <p class="warn" id="warn"></p>
+      <div class="opts">
+        <div class="opt">
+          <p>Kruizen en mollen<small>Ook ♯ en ♭ voor de noot, speel je op de zwarte toetsen</small></p>
+          <label class="sw"><input type="checkbox" id="optAcc"><i></i></label>
+        </div>
+        <div class="opt">
+          <p>Geluid<small>Speel de noot af na je antwoord</small></p>
+          <label class="sw"><input type="checkbox" id="optSound"><i></i></label>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<style>
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;align-items:start}
-.row{display:grid;grid-template-columns:5.5em 1fr 4.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
-.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bad);border-radius:5px}
-.row .n{text-align:right;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.empty{color:var(--mute)}
-.reset{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:10px 16px;min-height:44px}
-</style>
-<section class="band"><div class="wrap stats">
-  <div><h2>Lastigste noten</h2><p class="sub">Noten die je vaak fout hebt, komen vanzelf vaker terug.</p><div id="hard"></div></div>
-  <div><h2>Tips</h2><p class="sub">Vioolsleutel, lijnen van onder naar boven: E G B D F. Vakken: F A C E. Bassleutel, lijnen: G B D F A, vakken: A C E G. De vioolsleutel krult om de G-lijn, de twee puntjes van de bassleutel omsluiten de F-lijn.</p><button class="reset" id="reset">Score en statistiek wissen</button></div>
-</div></section>
+  <!-- Statistiek en tips -->
+  <section class="band">
+    <div class="wrap stats">
+      <div>
+        <h2>Lastigste noten</h2>
+        <p class="sub">Noten die je vaak fout hebt, komen vanzelf vaker terug.</p>
+        <div id="hard"></div>
+      </div>
+      <div>
+        <h2>Tips</h2>
+        <p class="sub">Vioolsleutel, lijnen van onder naar boven: E G B D F. Vakken: F A C E. Bassleutel, lijnen: G B D F A, vakken: A C E G. De vioolsleutel krult om de G-lijn, de twee puntjes van de bassleutel omsluiten de F-lijn.</p>
+        <button class="reset" id="reset">Score en statistiek wissen</button>
+      </div>
+    </div>
+  </section>
 
-<style>
-.foot{border-top:1px solid var(--line);padding-block:20px 28px;color:var(--mute);font-size:14px}
-.foot p{margin:0 auto;max-width:1100px}.foot a{color:inherit}
-</style>
-<footer class="band foot"><p>Gemaakt met <a href="https://claude.ai">Claude</a> (AI van Anthropic).</p></footer>
+  <footer class="band foot">
+    <p>Gemaakt met <a href="https://claude.ai">Claude</a> (AI van Anthropic).</p>
+  </footer>
 
-<script>
-{
-const L='CDEFGAB',SEMI=[0,2,4,5,7,9,11],PC=['C','Cis','D','Es','E','F','Fis','G','As','A','Bes','B'];
-const CL={
-  treble:{name:'Vioolsleutel',glyph:'𝄞',base:30,min:25,max:42,pre:[['Rond centrale C',28,32],['Op de balk',30,38],['Lijnen',[30,32,34,36,38]],['Vakken',[31,33,35,37]],['Alles',25,42]]},
-  bass:{name:'Bassleutel',glyph:'𝄢',base:18,min:14,max:31,pre:[['Rond centrale C',24,28],['Op de balk',18,26],['Lijnen',[18,20,22,24,26]],['Vakken',[19,21,23,25]],['Alles',14,31]]}
-};
-const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-let S={on:{treble:true,bass:false},sel:{treble:rng(28,32),bass:rng(24,28)},acc:false,sound:true};
-let ST={},tot={ok:0,bad:0,streak:0,time:0,n:0};
-try{const s=JSON.parse(localStorage.getItem('nl-set')||'null');if(s)S={on:{...S.on,...s.on},sel:{...S.sel,...s.sel},acc:!!s.acc,sound:s.sound!==false};ST=JSON.parse(localStorage.getItem('nl-stats')||'{}')||{}}catch(e){}
-const save=()=>{try{localStorage.setItem('nl-set',JSON.stringify(S));localStorage.setItem('nl-stats',JSON.stringify(ST))}catch(e){}};
-const $=id=>document.getElementById(id);
-const oct=d=>Math.floor(d/7),midi=(d,a)=>12*(oct(d)+1)+SEMI[d%7]+a;
-function nm(d,a){const l=d%7,s=L[l];if(a>0)return s+'is';if(a<0)return l===2?'Es':l===5?'As':s+'es';return s}
-const sci=(d,a)=>L[d%7]+(a>0?'♯':a<0?'♭':'')+oct(d);
-const mName=m=>PC[((m%12)+12)%12]+(compact?'':Math.floor(m/12)-1);
-
-/* ---- staff ---- */
-const G=14,B=150,X=215,yy=s=>B-s*G/2;let VB=[55,190];
-function fitView(){
-  let t=B-4*G-27,b=B+25;
-  for(const o of pool()){const s=o.d-CL[o.c].base,y=yy(s);t=Math.min(t,y-(s<4?52:9)-(S.acc?6:0));b=Math.max(b,y+(s>=4?52:9)+(S.acc?6:0))}
-  VB=[t-6,b+6];$('staff').setAttribute('viewBox',`0 ${VB[0]} 360 ${VB[1]-VB[0]}`);
-}
-function draw(q,state){
-  const c=CL[q.c],s=q.d-c.base,y=yy(s);let h='';
-  for(let i=0;i<5;i++)h+=`<line class="ln" x1="16" x2="344" y1="${B-i*G}" y2="${B-i*G}"/>`;
-  h+=`<text class="gl" x="22" y="${B}" font-size="61">${c.glyph}</text>`;
-  let n=`<g class="nt ${state||''}">`;
-  for(let k=-2;k>=s;k-=2)n+=`<line class="st" x1="${X-17}" x2="${X+17}" y1="${yy(k)}" y2="${yy(k)}"/>`;
-  for(let k=10;k<=s;k+=2)n+=`<line class="st" x1="${X-17}" x2="${X+17}" y1="${yy(k)}" y2="${yy(k)}"/>`;
-  n+=s>=4?`<line class="st" x1="${X-8}" x2="${X-8}" y1="${y+2}" y2="${y+49}"/>`:`<line class="st" x1="${X+8}" x2="${X+8}" y1="${y-2}" y2="${y-49}"/>`;
-  n+=`<ellipse class="hd" cx="${X}" cy="${y}" rx="8.8" ry="6.2" transform="rotate(-22 ${X} ${y})"/>`;
-  if(q.a)n+=`<text class="gl gl2" x="${X-30}" y="${y+(q.a<0?4:0)}" font-size="${G*3}" dominant-baseline="middle">${q.a>0?'♯':'♭'}</text>`;
-  if(state)n+=`<text class="lbl" x="${X+30}" y="${Math.min(VB[1]-6,Math.max(VB[0]+16,y+5))}">${nm(q.d,q.a)} (${sci(q.d,q.a)})</text>`;
-  $('staff').innerHTML=h+n+'</g>';
-}
-
-/* ---- question flow ---- */
-let Q=null,t0=0,busy=false,compact=false;
-function pool(){const p=[];for(const c in CL)if(S.on[c])for(const d of S.sel[c])p.push({c,d});return p}
-function next(){
-  busy=false;$('fb').textContent='';$('fb').className='fb';clearKeys();
-  const p=pool();if(!p.length){$('staff').innerHTML='';$('fb').textContent='Kies hieronder eerst een paar noten.';Q=null;return}
-  const w=p.map(o=>{const r=ST[o.c+o.d]||{ok:0,bad:0};return(Q&&Q.c===o.c&&Q.d===o.d&&p.length>1)?0:1+r.bad*2/(1+r.ok*0.5)});
-  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while((r-=w[i])>0&&i<p.length-1)i++;
-  const o=p[i],l=o.d%7;let a=0;
-  if(S.acc&&Math.random()<.45){const opts=[];if(l!==2&&l!==6)opts.push(1);if(l!==0&&l!==3)opts.push(-1);if(opts.length)a=opts[Math.floor(Math.random()*opts.length)]}
-  Q={...o,a};t0=performance.now();draw(Q);
-}
-function answer(ok,shown){
-  if(!Q||busy)return;busy=true;
-  const dt=(performance.now()-t0)/1000,k=Q.c+Q.d,r=ST[k]||(ST[k]={ok:0,bad:0}),m=midi(Q.d,Q.a);
-  if(ok){r.ok++;tot.ok++;tot.streak++;if(dt<20){tot.time+=dt;tot.n++}$('fb').textContent=['Goed!','Juist!','Prima!','Top!'][tot.ok%4]+' Dat is een '+nm(Q.d,Q.a)+'.';$('fb').className='fb ok'}
-  else{r.bad++;tot.bad++;tot.streak=0;$('fb').textContent='Jij koos '+shown+'. Dit is een '+nm(Q.d,Q.a)+(compact?'':' ('+sci(Q.d,Q.a)+')')+'.';$('fb').className='fb bad'}
-  draw(Q,ok?'ok':'bad');markKey(m,ok?'hit':'show');play(m);save();score();hard();
-  setTimeout(next,ok?750:2000);
-}
-function score(){$('sOk').textContent=tot.ok;$('sBad').textContent=tot.bad;$('sStreak').textContent=tot.streak;$('sTime').textContent=tot.n?(tot.time/tot.n).toFixed(1).replace('.',',')+' s':'–'}
-
-/* ---- keyboard: past niet alles, dan één octaaf ---- */
-const KEYMIN=30;let kbSig='';
-function buildKb(){
-  const p=pool(),W=$('kbWrap').clientWidth;
-  let lo=21,hi=34;if(p.length){lo=oct(Math.min(...p.map(o=>o.d)))*7;hi=oct(Math.max(...p.map(o=>o.d)))*7+6}
-  compact=W/(hi-lo+1)<KEYMIN;if(compact){lo=28;hi=34}
-  const sig=lo+'-'+hi+compact;if(sig===kbSig)return;kbSig=sig;
-  const n=hi-lo+1;let h='';
-  for(let d=lo,x=0;d<=hi;d++,x++){const l=d%7,m=midi(d,0);
-    h+=`<button class="w${m===60&&!compact?' mc':''}" data-m="${m}" aria-label="${compact?L[l]:sci(d,0)}">${!compact&&l===0?'C'+oct(d):''}</button>`;
-    if(l!==2&&l!==6&&d<hi)h+=`<button class="b" data-m="${m+1}" style="left:${(x+1)/n*100}%;width:${62/n}%" aria-label="${compact?nm(d,1):sci(d,1)}"></button>`}
-  $('kb').innerHTML=h;$('kb').classList.toggle('compact',compact);
-  $('kbw').style.setProperty('--max',(compact?7*64:n*64)+'px');
-  $('hint').textContent=compact?'Klein scherm: je ziet één octaaf, dus alleen de naam van de toets telt.':'Klik op de juiste toets op het klavier, in de juiste octaaf. Het rode stipje is de centrale C.';
-}
-new ResizeObserver(()=>buildKb()).observe($('kbWrap'));
-function clearKeys(){for(const k of $('kb').querySelectorAll('.hit,.miss'))k.classList.remove('hit','miss')}
-function keyFor(m){return compact?[...$('kb').children].find(k=>((+k.dataset.m-m)%12+12)%12===0):$('kb').querySelector(`[data-m="${m}"]`)}
-function markKey(m,c){const k=keyFor(m);if(k)k.classList.add(c==='show'?'hit':c)}
-$('kb').addEventListener('pointerdown',()=>ensureAudio(),{passive:true});
-$('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ensureAudio();const m=+b.dataset.m;
-  if(!Q||busy){play(m);return}const t=midi(Q.d,Q.a);const ok=compact?((m-t)%12+12)%12===0:m===t;
-  if(!ok)b.classList.add('miss');answer(ok,mName(m))});
-
-/* ---- geluid: zelf opgebouwde pianotoon, helder genoeg voor kleine speakers ---- */
-let AC=null,OUT=null;
-function ensureAudio(){
-  if(!AC&&S.sound){try{AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createDynamicsCompressor();OUT.threshold.value=-14;OUT.ratio.value=4;OUT.connect(AC.destination)}catch(e){}}
-  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
-}
-function voice(ctx,dest,m,t){
-  /* Toon uit boventonen, met een vaste klankkleur in Hz (niet per noot):
-     energie vooral tussen 200 en 2500 Hz. Zo krijgen lage noten genoeg
-     boventonen om helder te klinken en worden hoge noten niet schel. */
-  const f=440*2**((m-69)/12),len=Math.max(.6,1.5-.8*Math.log2(f/65)/4);
-  const amps=[];
-  for(let h=1;h<=24;h++){const fh=f*h*Math.sqrt(1+.0003*h*h);if(fh>7000)break;
-    const hp=(fh/260)**2/(1+(fh/260)**2),lp=1/(1+(fh/2200)**2);
-    amps.push([fh,h**-.6*(.35+.65*hp)*lp])}
-  const norm=.3/Math.sqrt(amps.reduce((a,[,x])=>a+x*x,0));
-  const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(norm,t+.005);g.gain.setTargetAtTime(0,t+.7,.12);g.connect(dest);
-  for(const [fh,a] of amps){const o=ctx.createOscillator(),gg=ctx.createGain();o.frequency.value=fh;
-    gg.gain.setValueAtTime(a,t);gg.gain.setTargetAtTime(0,t+.01,len/(1.2+fh/900));
-    o.connect(gg);gg.connect(g);o.start(t);o.stop(t+1.5)}
-  /* zachte aanslag */
-  const nb=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.025),ctx.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4;
-  const ns=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),ng=ctx.createGain();ns.buffer=nb;bp.type='bandpass';bp.frequency.value=1200;bp.Q.value=1;ng.gain.value=.05;
-  ns.connect(bp);bp.connect(ng);ng.connect(dest);ns.start(t);
-}
-function play(m){if(S.sound&&AC)voice(AC,OUT,m,AC.currentTime)}
-window.__voice=voice;
-
-/* ---- instellingen ---- */
-function buildCards(){
-  $('cards').innerHTML=Object.entries(CL).map(([c,o])=>`<div class="card${S.on[c]?'':' off'}" data-c="${c}">
-   <div class="ch"><h3><span aria-hidden="true">${o.glyph}</span>${o.name}</h3><label class="sw"><input type="checkbox" data-on="${c}" ${S.on[c]?'checked':''} aria-label="${o.name} gebruiken"><i></i></label></div>
-   <div class="pre">${o.pre.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('')}<button data-p="none">Geen</button></div>
-   <div class="chips">${rng(o.min,o.max).map(d=>`<button data-d="${d}" aria-pressed="${S.sel[c].includes(d)}">${nm(d,0)}<small>${d===28?'centr. C':oct(d)}</small></button>`).join('')}</div></div>`).join('');
-  warn();
-}
-function warn(){$('warn').textContent=pool().length?'':'Er staan geen noten aan: zet een sleutel aan en kies minstens één noot.'}
-function changed(){save();warn();fitView();buildKb();if(!Q||!pool().some(o=>o.c===Q.c&&o.d===Q.d))next();else if(!busy)draw(Q)}
-$('cards').addEventListener('click',e=>{const card=e.target.closest('.card');if(!card)return;const c=card.dataset.c,b=e.target.closest('button');
-  if(b&&b.dataset.d){const d=+b.dataset.d,s=S.sel[c];const i=s.indexOf(d);i>=0?s.splice(i,1):s.push(d);b.setAttribute('aria-pressed',String(i<0));if(i<0&&!S.on[c]){S.on[c]=true;buildCards()}changed()}
-  else if(b&&b.dataset.p){const p=CL[c].pre[b.dataset.p];S.sel[c]=b.dataset.p==='none'?[]:Array.isArray(p[1])?[...p[1]]:rng(p[1],p[2]);if(b.dataset.p!=='none')S.on[c]=true;buildCards();changed()}});
-$('cards').addEventListener('change',e=>{const c=e.target.dataset.on;if(!c)return;S.on[c]=e.target.checked;buildCards();changed()});
-[['optAcc','acc'],['optSound','sound']].forEach(([id,k])=>{const el=$(id);el.checked=S[k];el.addEventListener('change',()=>{S[k]=el.checked;save();if(k==='acc'){fitView();next()}if(k==='sound'&&el.checked)ensureAudio()})});
-
-/* ---- statistiek ---- */
-function hard(){
-  const rows=Object.entries(ST).filter(([,r])=>r.bad>0).map(([k,r])=>{const c=k.startsWith('treble')?'treble':'bass',d=+k.slice(c.length);return{c,d,r,p:r.bad/(r.ok+r.bad)}}).sort((a,b)=>b.p-a.p||b.r.bad-a.r.bad).slice(0,6);
-  $('hard').innerHTML=rows.length?rows.map(o=>`<div class="row"><span>${nm(o.d,0)} <small style="color:var(--mute)">${o.c==='treble'?'𝄞':'𝄢'} ${sci(o.d,0)}</small></span><div class="bar"><i style="width:${Math.round(o.p*100)}%"></i></div><span class="n">${o.r.bad} van ${o.r.ok+o.r.bad}</span></div>`).join(''):'<p class="empty">Nog geen fouten. Zodra je er een maakt, zie je hier welke noten extra aandacht nodig hebben.</p>';
-}
-$('reset').addEventListener('click',()=>{ST={};tot={ok:0,bad:0,streak:0,time:0,n:0};save();score();hard()});
-
-buildCards();hard();score();fitView();buildKb();next();
-}
-</script>
+  <noscript>Deze app heeft JavaScript nodig.</noscript>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
