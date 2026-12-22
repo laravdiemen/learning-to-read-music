@@ -41,6 +41,7 @@ let stream = null;
 let frame = 0;
 let listeners = null; // AbortController van de tik-luisteraars
 let session = 0; // telt elke start en stop, zodat een trage start geen tweede lus begint
+let wakeLock = null; // houdt het scherm aan: tijdens het spelen raak je het niet aan
 
 /**
  * Mogelijke grondfrequenties in Hz, de waarschijnlijkste eerst: de kortste
@@ -203,6 +204,19 @@ export async function startListening(onNote, onWaiting) {
     return;
   }
   stream = newStream;
+
+  // De browser laat het slot los als de pagina verborgen raakt; bij terugkomen opnieuw vragen.
+  const keepAwake = () => {
+    if (document.visibilityState !== 'visible') return;
+    navigator.wakeLock?.request('screen').then((lock) => {
+      if (id !== session) return lock.release();
+      wakeLock?.release();
+      wakeLock = lock;
+    }).catch(() => {});
+  };
+  keepAwake();
+  document.addEventListener('visibilitychange', keepAwake, { signal: events.signal });
+
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 2048;
   let input = ctx.createMediaStreamSource(stream);
@@ -240,6 +254,8 @@ export function stopListening() {
   listeners?.abort();
   stream?.getTracks().forEach((track) => track.stop());
   context?.close().catch(() => {});
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
   listeners = null;
   stream = null;
   context = null;
