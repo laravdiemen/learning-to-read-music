@@ -25,6 +25,7 @@ const APP_FILES = [
   'icons/icon-512.png',
   'icons/icon.svg',
   'js/app.js',
+  'js/challenge.js',
   'js/hardest.js',
   'js/keyboard.js',
   'js/listen.js',

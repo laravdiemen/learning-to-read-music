@@ -24,15 +24,21 @@
       <h1>Noten leren lezen</h1>
       <p class="sub">Wat wil je doen?</p>
       <div class="tiles">
-        <button class="tile" id="tilePractice">
+        <button class="tile" data-mode="oefenen">
+          <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="3"/><path d="M12 8v24M20 8v24M28 8v24"/><path class="fill" d="M10 8h4v13h-4zM18 8h4v13h-4zM26 8h4v13h-4z"/></svg>
           <b>Oefenen</b>
           <small>Kies welke noten je wilt oefenen en raad ze op het klavier.</small>
+        </button>
+        <button class="tile" data-mode="challenge">
+          <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="13"/><path d="M20 22v-7M20 22l5 3M16 4h8M20 4v5M31 10l2.5-2.5"/></svg>
+          <b>1 minuut challenge</b>
+          <small>Hoeveel noten raad je goed in één minuut? Aan het eind zie je je score.</small>
         </button>
       </div>
     </div>
   </main>
 
-  <!-- Oefenen: notenbalk en klavier -->
+  <!-- Oefenen en de challenge: notenbalk en klavier -->
   <main id="practice" hidden>
 
     <!-- Oefening: de notenbalk met de noot om te raden -->
@@ -46,13 +52,14 @@
           </div>
         </nav>
         <div class="top">
-          <h1>Oefenen</h1>
+          <h1 id="modeTitle">Oefenen</h1>
           <div class="score" aria-live="polite">
             <span><b id="sOk">0</b>goed</span>
             <span><b id="sBad">0</b>fout</span>
             <span><b id="sStreak">0</b>op rij</span>
             <span><b id="sTime">–</b>gem. tijd</span>
           </div>
+          <div class="timer" id="timer" role="timer" aria-label="Resterende tijd">1:00</div>
         </div>
         <div class="stage">
           <svg id="staff" viewBox="0 55 360 275" role="img" aria-label="Notenbalk met de noot om te raden"></svg>
@@ -78,8 +85,8 @@
   <!-- Instellingen als popup (kaarten getekend door js/settings-view.js) -->
   <dialog id="setup" class="setup" aria-labelledby="setupTitle">
     <div class="setup-head">
-      <h2 id="setupTitle">Welke noten wil je oefenen?</h2>
-      <button class="close" aria-label="Sluiten">×</button>
+      <h2 id="setupTitle" tabindex="-1" autofocus>Welke noten wil je oefenen?</h2>
+      <button class="close" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <p class="sub">Zet een sleutel aan en tik de noten aan die erin moeten komen. Begin klein, bijvoorbeeld met C tot G rond de centrale C, en breid uit zodra het vlot gaat. C4 is de centrale C.</p>
     <div class="cards" id="cards"></div>
@@ -106,8 +113,8 @@
   <!-- Statistiek en tips als popup -->
   <dialog id="stats" class="setup" aria-labelledby="statsTitle">
     <div class="setup-head">
-      <h2 id="statsTitle">Statistiek en tips</h2>
-      <button class="close" aria-label="Sluiten">×</button>
+      <h2 id="statsTitle" tabindex="-1" autofocus>Statistiek en tips</h2>
+      <button class="close" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="stats">
       <div>
@@ -120,6 +127,20 @@
         <p class="sub">Vioolsleutel, lijnen van onder naar boven: E G B D F. Vakken: F A C E. Bassleutel, lijnen: G B D F A, vakken: A C E G. De vioolsleutel krult om de G-lijn, de twee puntjes van de bassleutel omsluiten de F-lijn.</p>
         <button class="reset" id="reset">Score en statistiek wissen</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Resultaat van de challenge (gevuld door js/challenge.js) -->
+  <dialog id="result" class="setup result" aria-labelledby="resultTitle">
+    <div class="setup-head">
+      <h2 id="resultTitle" tabindex="-1" autofocus>Tijd is om!</h2>
+    </div>
+    <div class="result-grid" id="resultGrid"></div>
+    <p class="record" id="resultRecord"></p>
+    <div class="history" id="resultHistory"></div>
+    <div class="setup-actions">
+      <button class="nav-btn" id="resultHome">Naar menu</button>
+      <button class="primary" id="again">Nog een keer</button>
     </div>
   </dialog>
 

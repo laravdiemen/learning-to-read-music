@@ -19,9 +19,10 @@ let question = null; // { c: sleutel, d: stap, a: voorteken }
 let startedAt = 0;
 let busy = false;    // na een antwoord, tot de volgende vraag
 let totals = newTotals();
+let pending = 0;     // timer naar de volgende vraag
 
 function newTotals() {
-  return { ok: 0, bad: 0, streak: 0, time: 0, n: 0 };
+  return { ok: 0, bad: 0, streak: 0, best: 0, time: 0, n: 0 };
 }
 
 function setFeedback(text, className = '') {
@@ -34,6 +35,7 @@ function setFeedback(text, className = '') {
  * dezelfde noot twee keer achter elkaar komt niet voor.
  */
 export function nextQuestion() {
+  clearTimeout(pending);
   busy = false;
   setFeedback('');
   clearKeys();
@@ -90,6 +92,7 @@ function answer(ok, chosenName) {
     record.ok++;
     totals.ok++;
     totals.streak++;
+    totals.best = Math.max(totals.best, totals.streak);
     if (seconds < MAX_COUNTED_SECONDS) {
       totals.time += seconds;
       totals.n++;
@@ -110,7 +113,7 @@ function answer(ok, chosenName) {
   save();
   renderScore();
   renderHardest();
-  setTimeout(nextQuestion, ok ? 750 : 2000);
+  pending = setTimeout(nextQuestion, ok ? 750 : 2000);
 }
 
 /** Na een wijziging in de instellingen: nieuwe vraag als de huidige niet meer meedoet. */
@@ -128,6 +131,15 @@ export function renderScore() {
     ? (totals.time / totals.n).toFixed(1).replace('.', ',') + ' s'
     : '–';
 }
+
+/** Stop met vragen (einde van de challenge); het laatste antwoord blijft staan. */
+export function stopQuiz() {
+  clearTimeout(pending);
+  question = null;
+}
+
+/** De score van deze ronde: goed, fout, reeksen en reactietijd. */
+export const getTotals = () => ({ ...totals });
 
 export function resetScore() {
   totals = newTotals();

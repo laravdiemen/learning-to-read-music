@@ -130,7 +130,7 @@ input:focus-visible {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 16px;
   margin-top: 24px;
 }
@@ -153,10 +153,24 @@ input:focus-visible {
 .tile:hover { border-color: var(--ink); border-top-color: var(--acc); }
 .tile:active { transform: scale(.98); }
 
+.tile-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: auto;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tile-icon .fill { fill: var(--ink); stroke: none; }
+
 .tile b {
   font-family: Fraunces, Georgia, serif;
   font-weight: 600;
   font-size: 26px;
+  line-height: 1.25;
 }
 
 .tile small {
@@ -365,6 +379,90 @@ input:focus-visible {
   background: var(--acc);
 }
 
+/* ---------- 1 minuut challenge: klok en resultaat ---------- */
+
+.timer { display: none; }
+
+/* Tijdens de challenge staat de klok op de plek van de score: tussenstand leidt af. */
+.challenge .score { display: none; }
+
+.challenge .timer {
+  display: block;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge .timer.low { color: var(--bad); }
+
+/* Tijdens de challenge geen instellingen of statistiek tussendoor. */
+.challenge .nav-right { display: none; }
+
+.result { width: min(560px, 100% - 24px); }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.result-grid div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.result-grid b {
+  display: block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-grid span {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.result .setup-actions { gap: 10px; }
+
+.record {
+  margin: 16px 0 0;
+  color: var(--mute);
+}
+
+.record.new {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.history h3 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+}
+
+.history table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.history th {
+  text-align: left;
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.history th,
+.history td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
 /* ---------- Instellingen (popup) ---------- */
 
 .setup {
@@ -388,16 +486,21 @@ input:focus-visible {
   gap: 12px;
 }
 
+/* Kruisje als SVG: een × als teken staat per lettertype net niet in het midden. */
 .close {
   flex: none;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  font-size: 28px;
-  line-height: 1;
 }
+
+/* De titel krijgt de focus bij het openen van een popup (zie index.html), zonder rand. */
+.setup-head h2:focus { outline: none; }
 
 .close:hover { background: var(--line); }
 
