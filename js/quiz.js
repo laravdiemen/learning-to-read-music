@@ -67,15 +67,15 @@ export function nextQuestion() {
   drawStaff(question);
 }
 
-/** Een toets is ingedrukt. */
+/** Een toets is ingedrukt, of een noot gehoord via de microfoon (dan zonder knop). */
 export function handleKey(m, button) {
   if (!question || busy) {
-    play(m); // gewoon spelen tussen de vragen door
+    if (!settings.mic) play(m); // gewoon spelen tussen de vragen door
     return;
   }
   const target = midi(question.d, question.a);
   const ok = isCompact() ? samePitchClass(m, target) : m === target;
-  if (!ok) button.classList.add('miss');
+  if (!ok) button?.classList.add('miss'); // geen knop bij een noot via de microfoon
   answer(ok, midiName(m, !isCompact()));
 }
 
@@ -106,7 +106,7 @@ function answer(ok, chosenName) {
   const m = midi(question.d, question.a);
   drawStaff(question, ok ? 'ok' : 'bad');
   showKey(m);
-  play(m);
+  if (!settings.mic) play(m);
   save();
   renderScore();
   renderHardest();

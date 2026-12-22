@@ -7,7 +7,7 @@
  */
 
 import { letter, midi, noteName, octave, samePitchClass, scientificName } from './notes.js';
-import { pool } from './store.js';
+import { pool, settings } from './store.js';
 import { ensureAudio } from './sound.js';
 
 const MIN_KEY_WIDTH = 30;
@@ -31,11 +31,18 @@ export function buildKeyboard() {
     high = octave(Math.max(...notes.map((n) => n.d))) * 7 + 6;
   }
 
-  compact = wrap.clientWidth / (high - low + 1) < MIN_KEY_WIDTH;
+  // Bij luisteren is het klavier verborgen (breedte 0) en telt het octaaf wel.
+  compact = !settings.mic && wrap.clientWidth / (high - low + 1) < MIN_KEY_WIDTH;
   if (compact) {
     low = 28;
     high = 34;
   }
+
+  hint.textContent = settings.mic
+    ? 'Speel de noot op je piano, in de juiste octaaf. De microfoon luistert mee.'
+    : compact
+      ? 'Klein scherm: je ziet één octaaf, dus alleen de naam van de toets telt.'
+      : 'Klik op de juiste toets op het klavier, in de juiste octaaf. Het rode stipje is de centrale C.';
 
   const newSignature = `${low}-${high}-${compact}`;
   if (newSignature === signature) return;
@@ -59,9 +66,6 @@ export function buildKeyboard() {
   keyboard.innerHTML = html;
   keyboard.classList.toggle('compact', compact);
   keyboardWidth.style.setProperty('--max', (compact ? 7 * 64 : whiteKeys * 64) + 'px');
-  hint.textContent = compact
-    ? 'Klein scherm: je ziet één octaaf, dus alleen de naam van de toets telt.'
-    : 'Klik op de juiste toets op het klavier, in de juiste octaaf. Het rode stipje is de centrale C.';
 }
 
 export function clearKeys() {

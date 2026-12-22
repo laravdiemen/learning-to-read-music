@@ -17,6 +17,7 @@ const defaults = {
   sel: { treble: range(28, 32), bass: range(24, 28) },
   acc: false,
   sound: true,
+  mic: false,
 };
 
 export const settings = loadSettings();
@@ -38,6 +39,7 @@ function loadSettings() {
     sel: { ...structuredClone(defaults.sel), ...saved.sel },
     acc: !!saved.acc,
     sound: saved.sound !== false,
+    mic: !!saved.mic,
   };
 }
 

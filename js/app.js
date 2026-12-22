@@ -7,6 +7,7 @@
  *   staff.js          de notenbalk tekenen
  *   keyboard.js       het pianoklavier
  *   sound.js          de pianotoon
+ *   listen.js         noten herkennen via de microfoon
  *   quiz.js           vraag kiezen, antwoord nakijken, score
  *   hardest.js        lijstje met lastigste noten
  *   settings-view.js  kaarten en schakelaars om te kiezen wat je oefent

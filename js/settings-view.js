@@ -1,13 +1,14 @@
 /**
  * settings-view.js — De kaarten per sleutel (welke noten oefen je) en de
- * schakelaars voor kruizen/mollen en geluid.
+ * schakelaars voor kruizen/mollen, geluid en luisteren via de microfoon.
  */
 
 import { CLEFS, MIDDLE_C, noteName, octave, range } from './notes.js';
 import { settings, save, pool } from './store.js';
 import { fitView } from './staff.js';
 import { buildKeyboard } from './keyboard.js';
-import { nextQuestion, refreshQuestion } from './quiz.js';
+import { handleKey, nextQuestion, refreshQuestion } from './quiz.js';
+import { startListening, stopListening } from './listen.js';
 import { ensureAudio } from './sound.js';
 
 const cards = document.getElementById('cards');
@@ -107,4 +108,32 @@ export function initSettings() {
     save();
     if (sound.checked) ensureAudio();
   });
+
+  const mic = document.getElementById('optMic');
+  mic.checked = settings.mic;
+  mic.addEventListener('change', () => setMic(mic.checked));
+  if (settings.mic) setMic(true);
+}
+
+/** Microfoon aan of uit; aan verbergt het klavier op het scherm. */
+async function setMic(on) {
+  settings.mic = on;
+  save();
+  document.body.classList.toggle('listening', on);
+  buildKeyboard();
+  if (!on) {
+    stopListening();
+    return;
+  }
+  try {
+    await startListening((m) => handleKey(m, null), (waiting) => {
+      if (waiting) document.getElementById('hint').textContent = 'Tik ergens op het scherm om de microfoon te starten.';
+      else buildKeyboard(); // zet de gewone hint terug
+    });
+  } catch (error) {
+    console.error('Microfoon', error);
+    document.getElementById('optMic').checked = false;
+    await setMic(false);
+    document.getElementById('hint').textContent = 'Geen toegang tot de microfoon. Geef de browser toestemming en zet de optie opnieuw aan.';
+  }
 }
