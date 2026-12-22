@@ -41,7 +41,7 @@ export function nextQuestion() {
   const notes = pool();
   if (!notes.length) {
     clearStaff();
-    setFeedback('Kies hieronder eerst een paar noten.');
+    setFeedback('Kies eerst een paar noten via Instellingen.');
     question = null;
     return;
   }

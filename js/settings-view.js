@@ -33,7 +33,9 @@ function renderCards() {
 }
 
 function renderWarning() {
-  warning.textContent = pool().length ? '' : 'Er staan geen noten aan: zet een sleutel aan en kies minstens één noot.';
+  const empty = !pool().length;
+  warning.textContent = empty ? 'Er staan geen noten aan: zet een sleutel aan en kies minstens één noot.' : '';
+  document.getElementById('start').disabled = empty;
 }
 
 /** De gekozen noten zijn veranderd: alles wat ervan afhangt bijwerken. */
@@ -112,16 +114,18 @@ export function initSettings() {
   const mic = document.getElementById('optMic');
   mic.checked = settings.mic;
   mic.addEventListener('change', () => setMic(mic.checked));
-  if (settings.mic) setMic(true);
 }
 
-/** Microfoon aan of uit; aan verbergt het klavier op het scherm. */
-async function setMic(on) {
+/**
+ * Microfoon aan of uit; aan verbergt het klavier op het scherm.
+ * Luisteren gebeurt alleen als het oefenscherm open is.
+ */
+export async function setMic(on) {
   settings.mic = on;
   save();
   document.body.classList.toggle('listening', on);
   buildKeyboard();
-  if (!on) {
+  if (!on || document.getElementById('practice').hidden) {
     stopListening();
     return;
   }

@@ -18,80 +18,110 @@
 </head>
 <body>
 
-  <!-- Oefening: de notenbalk met de noot om te raden -->
-  <section class="band first">
+  <!-- Startscherm: kies wat je wilt doen -->
+  <main id="home" class="band home">
     <div class="wrap">
-      <div class="top">
-        <h1>Noten leren lezen</h1>
-        <div class="score" aria-live="polite">
-          <span><b id="sOk">0</b>goed</span>
-          <span><b id="sBad">0</b>fout</span>
-          <span><b id="sStreak">0</b>op rij</span>
-          <span><b id="sTime">–</b>gem. tijd</span>
-        </div>
-      </div>
-      <div class="stage">
-        <svg id="staff" viewBox="0 55 360 275" role="img" aria-label="Notenbalk met de noot om te raden"></svg>
-        <div class="fb" id="fb" aria-live="assertive"></div>
-        <p class="hint" id="hint">Klik op de juiste toets op het klavier.</p>
-        <p class="mic-note">Let op: de herkenning via de microfoon is niet perfect. Soms hoort hij een andere noot dan je speelt, bijvoorbeeld een octaaf te hoog of te laag.</p>
+      <h1>Noten leren lezen</h1>
+      <p class="sub">Wat wil je doen?</p>
+      <div class="tiles">
+        <button class="tile" id="tilePractice">
+          <b>Oefenen</b>
+          <small>Kies welke noten je wilt oefenen en raad ze op het klavier.</small>
+        </button>
       </div>
     </div>
-  </section>
+  </main>
 
-  <!-- Klavier (wordt getekend door js/keyboard.js) -->
-  <section class="band kb-band">
-    <div class="wrap" id="kbWrap">
-      <div class="kbw" id="kbw">
-        <div class="felt"></div>
-        <div class="kb" id="kb" aria-label="Pianoklavier"></div>
-      </div>
-    </div>
-  </section>
+  <!-- Oefenen: notenbalk en klavier -->
+  <main id="practice" hidden>
 
-  <!-- Instellingen (kaarten getekend door js/settings-view.js) -->
-  <section class="band set">
-    <div class="wrap">
-      <h2>Welke noten wil je oefenen?</h2>
-      <p class="sub">Zet een sleutel aan en tik de noten aan die erin moeten komen. Begin klein, bijvoorbeeld met C tot G rond de centrale C, en breid uit zodra het vlot gaat. C4 is de centrale C.</p>
-      <div class="cards" id="cards"></div>
-      <p class="warn" id="warn"></p>
-      <div class="opts">
-        <div class="opt">
-          <p>Kruizen en mollen<small>Ook ♯ en ♭ voor de noot, speel je op de zwarte toetsen</small></p>
-          <label class="sw"><input type="checkbox" id="optAcc"><i></i></label>
+    <!-- Oefening: de notenbalk met de noot om te raden -->
+    <section class="band first">
+      <div class="wrap">
+        <nav class="bar-nav">
+          <button class="nav-btn" id="toHome">← Menu</button>
+          <div class="nav-right">
+            <button class="nav-btn" id="openStats">Statistiek en tips</button>
+            <button class="nav-btn" id="openSetup">Instellingen</button>
+          </div>
+        </nav>
+        <div class="top">
+          <h1>Oefenen</h1>
+          <div class="score" aria-live="polite">
+            <span><b id="sOk">0</b>goed</span>
+            <span><b id="sBad">0</b>fout</span>
+            <span><b id="sStreak">0</b>op rij</span>
+            <span><b id="sTime">–</b>gem. tijd</span>
+          </div>
         </div>
-        <div class="opt">
-          <p>Geluid<small>Speel de noot af na je antwoord</small></p>
-          <label class="sw"><input type="checkbox" id="optSound"><i></i></label>
-        </div>
-        <div class="opt">
-          <p>Luisteren naar je piano<small>Speel de noot op je eigen piano, de microfoon herkent hem. Het klavier op het scherm verdwijnt.</small></p>
-          <label class="sw"><input type="checkbox" id="optMic"><i></i></label>
+        <div class="stage">
+          <svg id="staff" viewBox="0 55 360 275" role="img" aria-label="Notenbalk met de noot om te raden"></svg>
+          <div class="fb" id="fb" aria-live="assertive"></div>
+          <p class="hint" id="hint">Klik op de juiste toets op het klavier.</p>
+          <p class="mic-note">Let op: de herkenning via de microfoon is niet perfect. Soms hoort hij een andere noot dan je speelt, bijvoorbeeld een octaaf te hoog of te laag.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Statistiek en tips -->
-  <section class="band">
-    <div class="wrap stats">
+    <!-- Klavier (wordt getekend door js/keyboard.js) -->
+    <section class="band kb-band">
+      <div class="wrap" id="kbWrap">
+        <div class="kbw" id="kbw">
+          <div class="felt"></div>
+          <div class="kb" id="kb" aria-label="Pianoklavier"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Instellingen als popup (kaarten getekend door js/settings-view.js) -->
+  <dialog id="setup" class="setup" aria-labelledby="setupTitle">
+    <div class="setup-head">
+      <h2 id="setupTitle">Welke noten wil je oefenen?</h2>
+      <button class="close" aria-label="Sluiten">×</button>
+    </div>
+    <p class="sub">Zet een sleutel aan en tik de noten aan die erin moeten komen. Begin klein, bijvoorbeeld met C tot G rond de centrale C, en breid uit zodra het vlot gaat. C4 is de centrale C.</p>
+    <div class="cards" id="cards"></div>
+    <p class="warn" id="warn"></p>
+    <div class="opts">
+      <div class="opt">
+        <p>Kruizen en mollen<small>Ook ♯ en ♭ voor de noot, speel je op de zwarte toetsen</small></p>
+        <label class="sw"><input type="checkbox" id="optAcc"><i></i></label>
+      </div>
+      <div class="opt">
+        <p>Geluid<small>Speel de noot af na je antwoord</small></p>
+        <label class="sw"><input type="checkbox" id="optSound"><i></i></label>
+      </div>
+      <div class="opt">
+        <p>Luisteren naar je piano<small>Speel de noot op je eigen piano, de microfoon herkent hem. Het klavier op het scherm verdwijnt.</small></p>
+        <label class="sw"><input type="checkbox" id="optMic"><i></i></label>
+      </div>
+    </div>
+    <div class="setup-actions">
+      <button class="primary" id="start">Start</button>
+    </div>
+  </dialog>
+
+  <!-- Statistiek en tips als popup -->
+  <dialog id="stats" class="setup" aria-labelledby="statsTitle">
+    <div class="setup-head">
+      <h2 id="statsTitle">Statistiek en tips</h2>
+      <button class="close" aria-label="Sluiten">×</button>
+    </div>
+    <div class="stats">
       <div>
-        <h2>Lastigste noten</h2>
+        <h3>Lastigste noten</h3>
         <p class="sub">Noten die je vaak fout hebt, komen vanzelf vaker terug.</p>
         <div id="hard"></div>
       </div>
       <div>
-        <h2>Tips</h2>
+        <h3>Tips</h3>
         <p class="sub">Vioolsleutel, lijnen van onder naar boven: E G B D F. Vakken: F A C E. Bassleutel, lijnen: G B D F A, vakken: A C E G. De vioolsleutel krult om de G-lijn, de twee puntjes van de bassleutel omsluiten de F-lijn.</p>
         <button class="reset" id="reset">Score en statistiek wissen</button>
       </div>
     </div>
-  </section>
-
-  <footer class="band foot">
-    <p>Gemaakt met <a href="https://claude.ai">Claude</a> (AI van Anthropic).</p>
-  </footer>
+  </dialog>
 
   <noscript>Deze app heeft JavaScript nodig.</noscript>
   <script type="module" src="js/app.js"></script>
