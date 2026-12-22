@@ -379,14 +379,14 @@ input:focus-visible {
   background: var(--acc);
 }
 
-/* ---------- 1 minuut challenge: klok en resultaat ---------- */
+/* ---------- Rondes van één minuut (challenge, op tempo): klok en resultaat ---------- */
 
 .timer { display: none; }
 
-/* Tijdens de challenge staat de klok op de plek van de score: tussenstand leidt af. */
-.challenge .score { display: none; }
+/* Tijdens een ronde staat de klok op de plek van de score: tussenstand leidt af. */
+.timed .score { display: none; }
 
-.challenge .timer {
+.timed .timer {
   display: block;
   font-size: 28px;
   font-weight: 600;
@@ -394,10 +394,34 @@ input:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.challenge .timer.low { color: var(--bad); }
+.timed .timer.low { color: var(--bad); }
 
-/* Tijdens de challenge geen instellingen of statistiek tussendoor. */
-.challenge .nav-right { display: none; }
+/* Tijdens een ronde geen instellingen of statistiek tussendoor. */
+.timed .nav-right { display: none; }
+
+/* Op tempo: brede balk om verder vooruit te kijken, met de rode speellijn. */
+.tempo #staff { max-width: none; }
+
+/* Het vak voor de lijn: de noot die daarin staat is aan de beurt. */
+#staff .zone { fill: var(--acc); opacity: .1; }
+
+#staff .pl {
+  stroke: var(--acc);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Tempo-keuze in de instellingen alleen bij "Op tempo". */
+.tempo-opt { display: none !important; }
+#setup[data-mode=tempo] .tempo-opt { display: flex !important; }
+
+.tempo-opt .pre { margin: 0; }
+
+.tempo-opt .pre button[aria-pressed=true] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
 
 .result { width: min(560px, 100% - 24px); }
 

@@ -80,15 +80,21 @@ export function showKey(m) {
   key?.classList.add('hit');
 }
 
-/** handler(m, knop) wordt aangeroepen bij elke tik op een toets. */
-export function onKeyPress(handler) {
+let handler = () => {};
+
+/** Een toets of een via de microfoon gehoorde noot (dan zonder knop) doorgeven. */
+export const pressKey = (m, button = null) => handler(m, button);
+
+/** handler(m, knop) wordt aangeroepen bij elke tik op een toets en elke gehoorde noot. */
+export function onKeyPress(newHandler) {
+  handler = newHandler;
   // Geluid alvast aanzetten bij de eerste aanraking (browsers eisen een gebaar).
   keyboard.addEventListener('pointerdown', ensureAudio, { passive: true });
   keyboard.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
     ensureAudio();
-    handler(+button.dataset.m, button);
+    pressKey(+button.dataset.m, button);
   });
 }
 

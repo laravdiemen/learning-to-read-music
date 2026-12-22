@@ -11,24 +11,29 @@
  *   quiz.js           vraag kiezen, antwoord nakijken, score
  *   hardest.js        lijstje met lastigste noten
  *   settings-view.js  kaarten en schakelaars om te kiezen wat je oefent
- *   challenge.js      aftelklok en resultaat van de 1 minuut challenge
+ *   challenge.js      aftelklok en resultaat van de rondes van één minuut
+ *   stream.js         "Op tempo": noten die in een tempo voorbij schuiven
  *
  * Schermen: het startscherm (#home) met tegels per modus, en het
- * oefenscherm (#practice). Het adres eindigt op de modus: #oefenen of
- * #challenge; de challenge gebruikt hetzelfde scherm, met een klok erbij. De instellingen
- * staan in een popup (#setup) die je opent via de tegel of de knop
- * Instellingen; statistiek en tips in een popup (#stats). Met de terugknop van de browser ga je terug naar het menu.
+ * oefenscherm (#practice). Het adres eindigt op de modus: #oefenen,
+ * #challenge of #tempo; alle modi gebruiken hetzelfde scherm. De rondes van
+ * één minuut (challenge en tempo) krijgen de klasse "timed" op body: klok in
+ * plaats van score. De instellingen staan in een popup (#setup) die je opent
+ * via de tegel of de knop Instellingen; statistiek en tips in een popup
+ * (#stats). Met de terugknop van de browser ga je terug naar het menu.
  */
 
 import { resetStats, settings } from './store.js';
 import { fitView } from './staff.js';
 import { buildKeyboard, onKeyPress } from './keyboard.js';
-import { handleKey, nextQuestion, renderScore, resetScore } from './quiz.js';
-import { startChallenge, stopChallenge } from './challenge.js';
+import { handleKey, nextQuestion, renderScore, resetScore, stopQuiz } from './quiz.js';
+import { finishChallenge, startTimer, stopTimer } from './challenge.js';
+import { finishStream, startStream, stopStream, streamKey } from './stream.js';
 import { renderHardest } from './hardest.js';
 import { initSettings, setMic } from './settings-view.js';
 
-onKeyPress(handleKey);
+// Toetsen en gehoorde noten gaan naar de modus die speelt.
+onKeyPress((m, button) => (currentMode() === 'tempo' ? streamKey : handleKey)(m, button));
 
 document.getElementById('reset').addEventListener('click', () => {
   resetStats();
@@ -42,7 +47,7 @@ const setup = document.getElementById('setup');
 const startButton = document.getElementById('start');
 const result = document.getElementById('result');
 
-const MODES = { oefenen: 'Oefenen', challenge: '1 minuut challenge' };
+const MODES = { oefenen: 'Oefenen', challenge: '1 minuut challenge', tempo: 'Op tempo' };
 let chosenMode = 'oefenen'; // de aangetikte tegel, tot je op Start tikt
 
 /** De modus uit het adres, of null op het startscherm. */
@@ -56,17 +61,24 @@ function showView() {
   const mode = currentMode();
   home.hidden = !!mode;
   practice.hidden = !mode;
-  document.body.classList.toggle('challenge', mode === 'challenge');
+  document.body.classList.toggle('timed', mode === 'challenge' || mode === 'tempo');
+  document.body.classList.toggle('tempo', mode === 'tempo');
   window.scrollTo(0, 0);
-  stopChallenge();
-  // Pas tekenen als het oefenscherm zichtbaar is: het klavier meet de breedte.
+  stopTimer();
+  stopStream();
+  // Pas tekenen als het oefenscherm zichtbaar is: het klavier en de brede balk meten de breedte.
   if (mode) {
     document.getElementById('modeTitle').textContent = MODES[mode];
     resetScore();
-    fitView();
     buildKeyboard();
-    nextQuestion();
-    if (mode === 'challenge') startChallenge();
+    if (mode === 'tempo') {
+      stopQuiz();
+      if (startStream()) startTimer(finishStream);
+    } else {
+      fitView();
+      nextQuestion();
+      if (mode === 'challenge') startTimer(finishChallenge);
+    }
   }
   setMic(settings.mic); // luistert alleen op het oefenscherm
 }
@@ -82,6 +94,7 @@ function goHome() {
 
 function openSetup() {
   startButton.textContent = practice.hidden ? 'Start' : 'Klaar';
+  setup.dataset.mode = practice.hidden ? chosenMode : currentMode(); // tempo-keuze alleen bij "Op tempo"
   setup.showModal();
 }
 
@@ -98,7 +111,7 @@ for (const button of document.querySelectorAll('dialog .close')) {
 }
 document.getElementById('toHome').addEventListener('click', goHome);
 
-// Resultaat van de challenge: nog een keer, of (ook met Esc) terug naar het menu.
+// Resultaat van een ronde: nog een keer, of (ook met Esc) terug naar het menu.
 document.getElementById('again').addEventListener('click', () => result.close('again'));
 document.getElementById('resultHome').addEventListener('click', () => result.close('home'));
 result.addEventListener('close', () => (result.returnValue === 'again' ? showView() : goHome()));

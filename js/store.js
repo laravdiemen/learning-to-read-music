@@ -16,12 +16,16 @@ const STATS_KEY = 'nl-stats';
 const RUNS_KEY = 'nl-runs';
 const MAX_RUNS = 500; // ponytail: oudste vallen weg; ruim genoeg voor een lijstje van de laatste vijf
 
+/** De tempo's (noten per minuut) waaruit je kiest bij "Op tempo". */
+export const TEMPOS = [20, 30, 40, 60, 80];
+
 const defaults = {
   on: { treble: true, bass: false },
   sel: { treble: range(28, 32), bass: range(24, 28) },
   acc: false,
   sound: true,
   mic: false,
+  bpm: 30,
 };
 
 export const settings = loadSettings();
@@ -45,6 +49,7 @@ function loadSettings() {
     acc: !!saved.acc,
     sound: saved.sound !== false,
     mic: !!saved.mic,
+    bpm: TEMPOS.includes(saved.bpm) ? saved.bpm : defaults.bpm,
   };
 }
 
@@ -76,19 +81,20 @@ export function pool() {
 /**
  * Welke challenges je met elkaar kunt vergelijken: dezelfde noten, en wel
  * of geen kruizen en mollen (die horen bij de noten die je krijgt). Klavier
- * of microfoon maakt niet uit.
+ * of microfoon maakt niet uit. extra scheidt de modi, bijvoorbeeld
+ * { mode: 'tempo', bpm: 40 }; de challenge heeft geen extra.
  */
-export function settingsKey() {
+export function settingsKey(extra = {}) {
   const notes = pool().map((n) => n.c + n.d).sort();
-  return JSON.stringify({ notes, acc: settings.acc });
+  return JSON.stringify({ notes, acc: settings.acc, ...extra });
 }
 
 /**
- * Bewaar een gespeelde challenge ({ at, ok, bad, avg }). Geeft de eerdere
- * pogingen met dezelfde instellingen terug, de nieuwste eerst.
+ * Bewaar een gespeelde ronde ({ at, ok, bad, en avg of missed }). Geeft de
+ * eerdere pogingen met dezelfde instellingen (en extra) terug, de nieuwste eerst.
  */
-export function addRun(run) {
-  const key = settingsKey();
+export function addRun(run, extra) {
+  const key = settingsKey(extra);
   const earlier = runs.filter((r) => r.key === key).reverse();
   runs.push({ ...run, key });
   if (runs.length > MAX_RUNS) runs.splice(0, runs.length - MAX_RUNS);
@@ -96,6 +102,7 @@ export function addRun(run) {
   return earlier;
 }
 
-/** De beste poging: de meeste goed, bij gelijkspel de minste fout. Null bij een lege lijst. */
-export const isBetter = (a, b) => a.ok > b.ok || (a.ok === b.ok && a.bad < b.bad);
+/** De beste poging: de meeste goed, bij gelijkspel de minste fout (gemist telt als fout). Null bij een lege lijst. */
+const errors = (run) => run.bad + (run.missed ?? 0);
+export const isBetter = (a, b) => a.ok > b.ok || (a.ok === b.ok && errors(a) < errors(b));
 export const bestRun = (list) => list.reduce((best, r) => (!best || isBetter(r, best) ? r : best), null);

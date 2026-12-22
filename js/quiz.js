@@ -25,31 +25,22 @@ function newTotals() {
   return { ok: 0, bad: 0, streak: 0, best: 0, time: 0, n: 0 };
 }
 
-function setFeedback(text, className = '') {
+export function setFeedback(text, className = '') {
   feedback.textContent = text;
   feedback.className = 'fb ' + className;
 }
 
 /**
- * Kies een nieuwe noot. Noten die je vaak fout had krijgen meer gewicht;
- * dezelfde noot twee keer achter elkaar komt niet voor.
+ * Kies een noot uit de gekozen noten ({ c, d, a }), of null als er geen zijn.
+ * Noten die je vaak fout had krijgen meer gewicht; dezelfde noot als
+ * previous komt niet twee keer achter elkaar. Ook gebruikt door stream.js.
  */
-export function nextQuestion() {
-  clearTimeout(pending);
-  busy = false;
-  setFeedback('');
-  clearKeys();
-
+export function pickNote(previous) {
   const notes = pool();
-  if (!notes.length) {
-    clearStaff();
-    setFeedback('Kies eerst een paar noten via Instellingen.');
-    question = null;
-    return;
-  }
+  if (!notes.length) return null;
 
   const weights = notes.map((note) => {
-    if (question && question.c === note.c && question.d === note.d && notes.length > 1) return 0;
+    if (previous && previous.c === note.c && previous.d === note.d && notes.length > 1) return 0;
     const record = stats[note.c + note.d] || { ok: 0, bad: 0 };
     return 1 + record.bad * 2 / (1 + record.ok * 0.5);
   });
@@ -63,8 +54,38 @@ export function nextQuestion() {
     const options = possibleAccidentals(note.d);
     if (options.length) a = options[Math.floor(Math.random() * options.length)];
   }
+  return { ...note, a };
+}
 
-  question = { ...note, a };
+/** Is toets m goed voor deze noot? Op het compacte klavier telt alleen de naam. */
+export function isRight(m, note) {
+  const target = midi(note.d, note.a);
+  return isCompact() ? samePitchClass(m, target) : m === target;
+}
+
+/** Houd per noot bij hoe vaak hij goed en fout ging (voor "Lastigste noten"). */
+export function recordAnswer(note, ok) {
+  const key = note.c + note.d;
+  const record = stats[key] || (stats[key] = { ok: 0, bad: 0 });
+  if (ok) record.ok++;
+  else record.bad++;
+  save();
+  renderHardest();
+}
+
+/** Nieuwe vraag bij oefenen en de challenge. */
+export function nextQuestion() {
+  clearTimeout(pending);
+  busy = false;
+  setFeedback('');
+  clearKeys();
+
+  question = pickNote(question);
+  if (!question) {
+    clearStaff();
+    setFeedback('Kies eerst een paar noten via Instellingen.');
+    return;
+  }
   startedAt = performance.now();
   drawStaff(question);
 }
@@ -75,8 +96,7 @@ export function handleKey(m, button) {
     if (!settings.mic) play(m); // gewoon spelen tussen de vragen door
     return;
   }
-  const target = midi(question.d, question.a);
-  const ok = isCompact() ? samePitchClass(m, target) : m === target;
+  const ok = isRight(m, question);
   if (!ok) button?.classList.add('miss'); // geen knop bij een noot via de microfoon
   answer(ok, midiName(m, !isCompact()));
 }
@@ -84,12 +104,9 @@ export function handleKey(m, button) {
 function answer(ok, chosenName) {
   busy = true;
   const seconds = (performance.now() - startedAt) / 1000;
-  const key = question.c + question.d;
-  const record = stats[key] || (stats[key] = { ok: 0, bad: 0 });
   const name = noteName(question.d, question.a);
 
   if (ok) {
-    record.ok++;
     totals.ok++;
     totals.streak++;
     totals.best = Math.max(totals.best, totals.streak);
@@ -99,7 +116,6 @@ function answer(ok, chosenName) {
     }
     setFeedback(`${PRAISE[totals.ok % PRAISE.length]} Dat is een ${name}.`, 'ok');
   } else {
-    record.bad++;
     totals.bad++;
     totals.streak = 0;
     const full = isCompact() ? '' : ` (${scientificName(question.d, question.a)})`;
@@ -110,9 +126,8 @@ function answer(ok, chosenName) {
   drawStaff(question, ok ? 'ok' : 'bad');
   showKey(m);
   if (!settings.mic) play(m);
-  save();
+  recordAnswer(question, ok);
   renderScore();
-  renderHardest();
   pending = setTimeout(nextQuestion, ok ? 750 : 2000);
 }
 

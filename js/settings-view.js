@@ -4,10 +4,10 @@
  */
 
 import { CLEFS, MIDDLE_C, noteName, octave, range } from './notes.js';
-import { settings, save, pool } from './store.js';
+import { settings, save, pool, TEMPOS } from './store.js';
 import { fitView } from './staff.js';
-import { buildKeyboard } from './keyboard.js';
-import { handleKey, nextQuestion, refreshQuestion } from './quiz.js';
+import { buildKeyboard, pressKey } from './keyboard.js';
+import { nextQuestion, refreshQuestion } from './quiz.js';
 import { startListening, stopListening } from './listen.js';
 import { ensureAudio } from './sound.js';
 
@@ -111,6 +111,20 @@ export function initSettings() {
     if (sound.checked) ensureAudio();
   });
 
+  // Tempo voor "Op tempo": vaste keuzes, zodat records per tempo te vergelijken zijn.
+  const tempo = document.getElementById('optBpm');
+  const renderTempo = () => {
+    tempo.innerHTML = TEMPOS.map((bpm) => `<button data-bpm="${bpm}" aria-pressed="${bpm === settings.bpm}">${bpm}</button>`).join('');
+  };
+  renderTempo();
+  tempo.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    settings.bpm = +button.dataset.bpm;
+    save();
+    renderTempo();
+  });
+
   const mic = document.getElementById('optMic');
   mic.checked = settings.mic;
   mic.addEventListener('change', () => setMic(mic.checked));
@@ -130,7 +144,7 @@ export async function setMic(on) {
     return;
   }
   try {
-    await startListening((m) => handleKey(m, null), (waiting) => {
+    await startListening((m) => pressKey(m), (waiting) => {
       if (waiting) document.getElementById('hint').textContent = 'Tik ergens op het scherm om de microfoon te starten.';
       else buildKeyboard(); // zet de gewone hint terug
     });

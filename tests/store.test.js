@@ -30,8 +30,18 @@ test('addRun geeft alleen eerdere pogingen met dezelfde instellingen, nieuwste e
   assert.deepEqual(addRun({ at: 4, ok: 1, bad: 1 }).map((r) => r.at), [3, 1]);
 });
 
-test('bestRun: meeste goed, bij gelijkspel minste fout', () => {
+test('bestRun: meeste goed, bij gelijkspel minste fout (gemist telt mee)', () => {
   assert.equal(bestRun([]), null);
   const runs = [{ ok: 8, bad: 3 }, { ok: 10, bad: 4 }, { ok: 10, bad: 2 }];
   assert.equal(bestRun(runs), runs[2]);
+  const tempo = [{ ok: 10, bad: 0, missed: 3 }, { ok: 10, bad: 2, missed: 0 }];
+  assert.equal(bestRun(tempo), tempo[1]);
+});
+
+test('elk tempo heeft eigen pogingen, los van de challenge', () => {
+  settings.sel.treble = [33];
+  addRun({ at: 10, ok: 5, bad: 0 });
+  addRun({ at: 11, ok: 5, bad: 0, missed: 0 }, { mode: 'tempo', bpm: 30 });
+  assert.deepEqual(addRun({ at: 12, ok: 1, bad: 0, missed: 0 }, { mode: 'tempo', bpm: 40 }), []);
+  assert.deepEqual(addRun({ at: 13, ok: 1, bad: 0, missed: 0 }, { mode: 'tempo', bpm: 30 }).map((r) => r.at), [11]);
 });

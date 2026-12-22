@@ -34,6 +34,7 @@ const APP_FILES = [
   'js/settings-view.js',
   'js/sound.js',
   'js/staff.js',
+  'js/stream.js',
   'js/store.js',
 ];
 

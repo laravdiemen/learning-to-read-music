@@ -34,6 +34,11 @@
           <b>1 minuut challenge</b>
           <small>Hoeveel noten raad je goed in één minuut? Aan het eind zie je je score.</small>
         </button>
+        <button class="tile" data-mode="tempo">
+          <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 35L17 5h6l4 30z"/><path d="M10 35h20M20 28l9-17"/></svg>
+          <b>Op tempo</b>
+          <small>Noten schuiven voorbij in het tempo dat je kiest. Speel ze voordat ze de rode lijn passeren.</small>
+        </button>
       </div>
     </div>
   </main>
@@ -92,6 +97,10 @@
     <div class="cards" id="cards"></div>
     <p class="warn" id="warn"></p>
     <div class="opts">
+      <div class="opt tempo-opt">
+        <p>Tempo<small>Hoeveel noten er per minuut langs de rode lijn komen</small></p>
+        <div class="pre" id="optBpm" role="group" aria-label="Noten per minuut"></div>
+      </div>
       <div class="opt">
         <p>Kruizen en mollen<small>Ook ♯ en ♭ voor de noot, speel je op de zwarte toetsen</small></p>
         <label class="sw"><input type="checkbox" id="optAcc"><i></i></label>
