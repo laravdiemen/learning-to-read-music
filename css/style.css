@@ -433,6 +433,42 @@ input:focus-visible {
   border-color: var(--ink);
 }
 
+/* ---------- Overleven: levens en een balkje met de tijd per noot ---------- */
+
+.lives,
+.countdown { display: none; }
+
+.survival .score,
+.survival .nav-right { display: none; }
+
+.survival .lives {
+  display: flex;
+  gap: 6px;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--bad);
+}
+
+.lives .lost { color: var(--line); }
+
+.survival .countdown {
+  display: block;
+  max-width: 640px;
+  height: 6px;
+  margin: 4px auto 8px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.countdown i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--ink);
+  border-radius: 3px;
+}
+
 /* ---------- Intervallen: antwoordknoppen in plaats van het klavier ---------- */
 
 .iv-band { display: none; }

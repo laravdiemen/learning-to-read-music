@@ -20,6 +20,12 @@ let startedAt = 0;
 let busy = false;    // na een antwoord, tot de volgende vraag
 let totals = newTotals();
 let pending = 0;     // timer naar de volgende vraag
+let hooks = {};      // { onQuestion(), onAnswer(ok) } van een modus die meekijkt (survival.js)
+
+/** Laat een modus meekijken bij elke nieuwe vraag en elk antwoord; {} om te stoppen. */
+export function setQuizHooks(newHooks) {
+  hooks = newHooks;
+}
 
 function newTotals() {
   return { ok: 0, bad: 0, streak: 0, best: 0, time: 0, n: 0 };
@@ -89,6 +95,12 @@ export function nextQuestion() {
   }
   startedAt = performance.now();
   drawStaff(question);
+  hooks.onQuestion?.();
+}
+
+/** De tijd voor deze vraag is om: telt als fout. */
+export function timeUp() {
+  if (question && !busy) answer(false, null);
 }
 
 /** Een toets is ingedrukt, of een noot gehoord via de microfoon (dan zonder knop). */
@@ -129,7 +141,7 @@ function answer(ok, chosenName) {
     setFeedback(`${PRAISE[totals.ok % PRAISE.length]} Dat is een ${name}.`, 'ok');
   } else {
     const full = isCompact() ? '' : ` (${scientificName(question.d, question.a)})`;
-    setFeedback(`Jij koos ${chosenName}. Dit is een ${name}${full}.`, 'bad');
+    setFeedback(`${chosenName ? `Jij koos ${chosenName}.` : 'Te laat!'} Dit is een ${name}${full}.`, 'bad');
   }
 
   const m = midi(question.d, question.a);
@@ -138,6 +150,7 @@ function answer(ok, chosenName) {
   if (!settings.mic) play(m);
   recordAnswer(question, ok);
   pending = setTimeout(nextQuestion, ok ? 750 : 2000);
+  hooks.onAnswer?.(ok); // na het plannen, zodat een modus de volgende vraag nog kan stoppen
 }
 
 /** Na een wijziging in de instellingen: nieuwe vraag als de huidige niet meer meedoet. */

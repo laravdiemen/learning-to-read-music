@@ -38,6 +38,7 @@ const APP_FILES = [
   'js/staff.js',
   'js/stream.js',
   'js/store.js',
+  'js/survival.js',
 ];
 
 // Bij installeren: alle bestanden alvast opslaan.

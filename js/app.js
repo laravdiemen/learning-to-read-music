@@ -15,13 +15,15 @@
  *   stream.js         "Op tempo": noten die in een tempo voorbij schuiven
  *   melody.js         "Melodie lezen": een rijtje noten op volgorde spelen
  *   intervals.js      "Intervallen": de afstand tussen twee noten kiezen
+ *   survival.js       "Overleven": drie levens en steeds minder tijd per noot
  *
  * Schermen: het startscherm (#home) met tegels per modus, en het
  * oefenscherm (#practice). Het adres eindigt op de modus: #oefenen,
  * #melodie, #intervallen, #challenge of #tempo; alle modi gebruiken hetzelfde
  * scherm. De rondes van één minuut (challenge en tempo) krijgen de klasse
  * "timed" op body: klok in plaats van score. Melodie en tempo krijgen "wide":
- * een brede balk. Intervallen krijgt "answers": knoppen in plaats van het klavier. De instellingen staan in een popup (#setup) die je opent
+ * een brede balk. Intervallen krijgt "answers": knoppen in plaats van het
+ * klavier. Overleven krijgt "survival": levens in plaats van score. De instellingen staan in een popup (#setup) die je opent
  * via de tegel of de knop Instellingen; statistiek en tips in een popup
  * (#stats). Met de terugknop van de browser ga je terug naar het menu.
  */
@@ -34,6 +36,7 @@ import { finishChallenge, startTimer, stopTimer } from './challenge.js';
 import { finishStream, startStream, stopStream, streamKey } from './stream.js';
 import { melodyKey, startMelody, stopMelody } from './melody.js';
 import { nextInterval, stopIntervals } from './intervals.js';
+import { startSurvival, stopSurvival } from './survival.js';
 import { renderHardest } from './hardest.js';
 import { initSettings, onSettingsChange, renderWarning, setMic } from './settings-view.js';
 
@@ -70,6 +73,7 @@ const MODES = {
   oefenen: 'Oefenen',
   melodie: 'Melodie lezen',
   intervallen: 'Intervallen',
+  overleven: 'Overleven',
   challenge: '1 minuut challenge',
   tempo: 'Op tempo',
 };
@@ -89,11 +93,13 @@ function showView() {
   document.body.classList.toggle('timed', mode === 'challenge' || mode === 'tempo');
   document.body.classList.toggle('wide', mode === 'tempo' || mode === 'melodie');
   document.body.classList.toggle('answers', mode === 'intervallen');
+  document.body.classList.toggle('survival', mode === 'overleven');
   window.scrollTo(0, 0);
   stopTimer();
   stopStream();
   stopMelody();
   stopIntervals();
+  stopSurvival();
   // Pas tekenen als het oefenscherm zichtbaar is: het klavier en de brede balk meten de breedte.
   if (mode) {
     document.getElementById('modeTitle').textContent = MODES[mode];
@@ -110,6 +116,7 @@ function showView() {
       nextInterval();
     } else {
       fitView();
+      if (mode === 'overleven') startSurvival(); // vóór de eerste vraag: die start de klok
       nextQuestion();
       if (mode === 'challenge') startTimer(finishChallenge);
     }

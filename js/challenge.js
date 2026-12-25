@@ -69,8 +69,11 @@ export function finishChallenge() {
  * run:        de poging om te bewaren ({ at, ok, bad, ... })
  * extra:      scheidt de modi bij het vergelijken (zie settingsKey)
  * lastColumn: [kop, waarde(poging)] voor de laatste kolom van de tabel
+ * title:      kop van de popup
+ * showBad:    false als het aantal fout niets zegt (bij Overleven altijd 3)
  */
-export function showResult({ items, run, extra, lastColumn }) {
+export function showResult({ items, run, extra, lastColumn, title = 'Tijd is om!', showBad = true }) {
+  document.getElementById('resultTitle').textContent = title;
   document.getElementById('resultGrid').innerHTML = items
     .map(([value, label]) => `<div><b>${value}</b><span>${label}</span></div>`)
     .join('');
@@ -83,15 +86,15 @@ export function showResult({ items, run, extra, lastColumn }) {
     ? 'Je eerste poging met deze instellingen. Speel nog een keer om je record te verbeteren.'
     : isBetter(run, record)
       ? `Nieuw record! Je vorige record was ${record.ok} goed.`
-      : `Je record met deze instellingen: ${record.ok} goed en ${record.bad} fout (${date(record.at)}).`;
+      : `Je record met deze instellingen: ${record.ok} goed${showBad ? ` en ${record.bad} fout` : ''} (${date(record.at)}).`;
 
   const recent = earlier.slice(0, RECENT_RUNS);
   const [heading, value] = lastColumn;
   document.getElementById('resultHistory').innerHTML = recent.length
     ? `<h3>Vorige pogingen</h3>
       <table>
-        <thead><tr><th>Wanneer</th><th>Goed</th><th>Fout</th><th>${heading}</th></tr></thead>
-        <tbody>${recent.map((r) => `<tr><td>${date(r.at)}</td><td>${r.ok}</td><td>${r.bad}</td><td>${value(r)}</td></tr>`).join('')}</tbody>
+        <thead><tr><th>Wanneer</th><th>Goed</th>${showBad ? '<th>Fout</th>' : ''}<th>${heading}</th></tr></thead>
+        <tbody>${recent.map((r) => `<tr><td>${date(r.at)}</td><td>${r.ok}</td>${showBad ? `<td>${r.bad}</td>` : ''}<td>${value(r)}</td></tr>`).join('')}</tbody>
       </table>`
     : '';
 

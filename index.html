@@ -39,6 +39,11 @@
           <b>Intervallen</b>
           <small>Twee noten op de balk: hoe groot is de afstand? Kies het interval met de knoppen.</small>
         </button>
+        <button class="tile" data-mode="overleven">
+          <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33S6 24.5 6 15a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 9.5-14 18-14 18z"/></svg>
+          <b>Overleven</b>
+          <small>Drie levens en steeds minder tijd per noot. Hoe ver kom jij?</small>
+        </button>
         <button class="tile" data-mode="challenge">
           <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="13"/><path d="M20 22v-7M20 22l5 3M16 4h8M20 4v5M31 10l2.5-2.5"/></svg>
           <b>1 minuut challenge</b>
@@ -75,9 +80,11 @@
             <span><b id="sTime">–</b>gem. tijd</span>
           </div>
           <div class="timer" id="timer" role="timer" aria-label="Resterende tijd">1:00</div>
+          <div class="lives" id="lives" role="status"></div>
         </div>
         <div class="stage">
           <svg id="staff" viewBox="0 55 360 275" role="img" aria-label="Notenbalk met de noot om te raden"></svg>
+          <div class="countdown" aria-hidden="true"><i id="countdown"></i></div>
           <div class="fb" id="fb" aria-live="assertive"></div>
           <p class="hint" id="hint">Klik op de juiste toets op het klavier.</p>
           <p class="mic-note">Let op: de herkenning via de microfoon is niet perfect. Soms hoort hij een andere noot dan je speelt, bijvoorbeeld een octaaf te hoog of te laag.</p>
