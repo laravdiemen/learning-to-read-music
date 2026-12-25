@@ -420,7 +420,8 @@ input:focus-visible {
 /* Instellingen die bij één modus horen (data-for), alleen in die modus. */
 .mode-opt { display: none !important; }
 #setup[data-mode=tempo] [data-for=tempo],
-#setup[data-mode=intervallen] [data-for=intervallen] { display: flex !important; }
+#setup[data-mode=intervallen] [data-for=intervallen],
+#setup[data-mode=melodie] [data-for=melodie] { display: flex !important; }
 
 /* Bij Intervallen is er geen klavier, dus ook niets om naar te luisteren. */
 #setup[data-mode=intervallen] .opt-mic { display: none; }

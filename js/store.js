@@ -9,7 +9,7 @@
  *           sleutel van de instellingen waarmee ze gespeeld zijn.
  */
 
-import { CLEFS, range } from './notes.js';
+import { CLEFS, KEYS, range } from './notes.js';
 
 const SETTINGS_KEY = 'nl-set';
 const STATS_KEY = 'nl-stats';
@@ -31,6 +31,7 @@ const defaults = {
   bpm: 30,
   iv: [2, 3, 4, 5, 6, 7, 8], // intervalgroottes bij "Intervallen" (prime = 1)
   ivShow: 'both',
+  keys: ['C'], // toonsoorten bij "Melodie lezen"; elk rijtje krijgt er willekeurig een
 };
 
 export const settings = loadSettings();
@@ -57,7 +58,14 @@ function loadSettings() {
     bpm: TEMPOS.includes(saved.bpm) ? saved.bpm : defaults.bpm,
     iv: Array.isArray(saved.iv) ? saved.iv.filter((n) => Number.isInteger(n) && n >= 1 && n <= 8) : [...defaults.iv],
     ivShow: INTERVAL_SHOWS.includes(saved.ivShow) ? saved.ivShow : defaults.ivShow,
+    keys: validKeys(saved.keys),
   };
+}
+
+/** Alleen bekende toonsoorten, en altijd minstens één. */
+function validKeys(keys) {
+  const known = Array.isArray(keys) ? keys.filter((key) => KEYS.some(([name]) => name === key)) : [];
+  return known.length ? known : [...defaults.keys];
 }
 
 export function save() {

@@ -101,9 +101,14 @@ function ledgersSvg(note, x1, x2) {
 
 const headSvg = (x, y) => `<ellipse class="hd" cx="${x}" cy="${y}" rx="8.8" ry="6.2" transform="rotate(-22 ${x} ${y})"/>`;
 
-/** Kruis of mol op x (leeg zonder voorteken). */
+// Waar de grondlijn van het teken moet staan, gemeten aan de inkt van Noto Music
+// op deze grootte: het midden van het kruis en het buikje van de mol op de lijn.
+const SHARP_DROP = 5.5;
+const FLAT_DROP = 3;
+
+/** Kruis of mol op x, op de hoogte van de noot (leeg zonder voorteken). */
 const accidentalSvg = (note, x, y) => (note.a
-  ? `<text class="gl gl2" x="${x}" y="${y + (note.a < 0 ? 4 : 0)}" font-size="${GAP * 3}" dominant-baseline="middle">${note.a > 0 ? '♯' : '♭'}</text>`
+  ? `<text class="gl gl2" x="${x}" y="${y + (note.a > 0 ? SHARP_DROP : FLAT_DROP)}" font-size="${GAP * 3}">${note.a > 0 ? '♯' : '♭'}</text>`
   : '');
 
 export function noteSvg(question, x, label = false) {
@@ -123,6 +128,30 @@ export function noteSvg(question, x, label = false) {
     note += `<text class="lbl" x="${x + 30}" y="${labelY}">${noteName(question.d, question.a)} (${scientificName(question.d, question.a)})</text>`;
   }
   return note;
+}
+
+// Plek van de kruizen en mollen in de voortekening, in stappen boven de onderste
+// lijn van de vioolbalk (F5, C5, G5, ... en B4, E5, A4, ...). In de bas twee lager.
+const SHARP_STEPS = [8, 5, 9, 6, 3, 7, 4];
+const FLAT_STEPS = [4, 7, 3, 6, 2, 5, 1];
+const SIGNATURE_X = 68;   // net rechts van de sleutels (en de puntjes van de bassleutel)
+const SIGNATURE_GAP = 11; // tussen twee kruizen of mollen
+
+/** Hoe ver de voortekening (aantal kruizen of mollen) naar rechts loopt. */
+export const signatureEnd = (count) => SIGNATURE_X + Math.abs(count) * SIGNATURE_GAP;
+
+/** De voortekening op beide balken: count > 0 kruizen, < 0 mollen. */
+export function signatureSvg(count) {
+  const steps = count > 0 ? SHARP_STEPS : FLAT_STEPS;
+  let out = '';
+  for (const clef of ['treble', 'bass']) {
+    for (let i = 0; i < Math.abs(count); i++) {
+      const step = steps[i] - (clef === 'bass' ? 2 : 0);
+      const note = { c: clef, d: CLEFS[clef].base + step, a: Math.sign(count) };
+      out += accidentalSvg(note, SIGNATURE_X + i * SIGNATURE_GAP, yFor(clef, step)).replace('gl gl2', 'gl');
+    }
+  }
+  return out;
 }
 
 /**

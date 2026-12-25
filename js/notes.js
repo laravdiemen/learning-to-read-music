@@ -119,3 +119,21 @@ export function intervalPairs(notes, sizes) {
   }
   return pairs;
 }
+
+/**
+ * Toonsoorten voor de voortekening bij "Melodie lezen": [naam, aantal],
+ * met aantal > 0 kruizen en < 0 mollen. Naam is de grote toonsoort.
+ */
+export const KEYS = [['C', 0], ['D', 2], ['Es', -3], ['F', -1], ['G', 1], ['A', 3], ['Bes', -2]]; // op volgorde van de toonladder
+
+// Volgorde waarin kruizen en mollen in de voortekening komen, als letter (0 = C ... 6 = B).
+export const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6]; // F C G D A E B
+export const FLAT_ORDER = [6, 2, 5, 1, 4, 0, 3];  // B E A D G C F
+
+/** Het voorteken dat de voortekening (aantal kruizen of mollen) aan stap d geeft. */
+export function keyAccidental(count, d) {
+  const index = d % 7;
+  if (count > 0 && SHARP_ORDER.slice(0, count).includes(index)) return 1;
+  if (count < 0 && FLAT_ORDER.slice(0, -count).includes(index)) return -1;
+  return 0;
+}

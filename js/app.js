@@ -50,7 +50,7 @@ onSettingsChange((kind) => {
   const mode = currentMode();
   if (mode === 'melodie') startMelody();
   else if (mode === 'intervallen') nextInterval();
-  else if (mode && kind !== 'intervals') {
+  else if (mode && kind !== 'intervals' && kind !== 'keys') {
     fitView();
     if (kind === 'acc') nextQuestion();
     else refreshQuestion();

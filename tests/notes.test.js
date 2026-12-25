@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { INTERVALS, MIDDLE_C, intervalPairs, intervalSize, midi, midiName, noteName, possibleAccidentals, samePitchClass, scientificName } from '../js/notes.js';
+import { INTERVALS, MIDDLE_C, intervalPairs, intervalSize, keyAccidental, midi, midiName, noteName, possibleAccidentals, samePitchClass, scientificName } from '../js/notes.js';
 
 test('centrale C is MIDI 60', () => {
   assert.equal(midi(MIDDLE_C, 0), 60);
@@ -44,4 +44,18 @@ test('intervalPairs: alleen gekozen groottes, binnen één sleutel', () => {
   assert.deepEqual(pairs[5].map(([l, h]) => [l.d, h.d]), [[28, 32]]);
   assert.deepEqual(intervalPairs(notes, [8]), {});
   assert.equal(intervalPairs(notes, [1])[1].length, 4); // prime: elke noot met zichzelf
+});
+
+test('voortekening: welke noten worden kruis of mol', () => {
+  const F4 = MIDDLE_C + 3;
+  const B4 = MIDDLE_C + 6;
+  const E4 = MIDDLE_C + 2;
+  assert.equal(keyAccidental(0, F4), 0);       // C groot: niets
+  assert.equal(keyAccidental(1, F4), 1);       // G groot: Fis
+  assert.equal(keyAccidental(1, F4 - 7), 1);   // ook in een ander octaaf
+  assert.equal(keyAccidental(1, MIDDLE_C), 0); // maar C blijft C
+  assert.equal(keyAccidental(2, MIDDLE_C), 1); // D groot: Cis
+  assert.equal(keyAccidental(-1, B4), -1);     // F groot: Bes
+  assert.equal(keyAccidental(-1, E4), 0);
+  assert.equal(keyAccidental(-3, E4 + 3), -1); // Es groot: As
 });

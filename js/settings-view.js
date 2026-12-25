@@ -3,7 +3,7 @@
  * schakelaars voor kruizen/mollen, geluid en luisteren via de microfoon.
  */
 
-import { CLEFS, INTERVALS, MIDDLE_C, intervalPairs, noteName, octave, range } from './notes.js';
+import { CLEFS, INTERVALS, KEYS, MIDDLE_C, intervalPairs, noteName, octave, range } from './notes.js';
 import { settings, save, pool, TEMPOS } from './store.js';
 import { buildKeyboard, pressKey } from './keyboard.js';
 import { startListening, stopListening } from './listen.js';
@@ -65,8 +65,8 @@ let onChange = () => {};
 
 /**
  * handler(kind) na elke wijziging in de noten ('notes'), kruizen en mollen
- * ('acc') of de intervallen ('intervals'). app.js laat de modus die speelt
- * opnieuw tekenen.
+ * ('acc'), de intervallen ('intervals') of de toonsoorten ('keys'). app.js
+ * laat de modus die speelt opnieuw tekenen.
  */
 export function onSettingsChange(handler) {
   onChange = handler;
@@ -154,6 +154,14 @@ export function initSettings() {
     renderWarning();
     onChange('intervals');
   });
+  // Toonsoorten bij "Melodie lezen": minstens één blijft aan.
+  const keyLabel = (name, count) => (count ? `${name} ${Math.abs(count)}${count > 0 ? '♯' : '♭'}` : name);
+  buttonGroup('optKeys', KEYS.map(([name, count]) => [name, keyLabel(name, count)]), (key) => settings.keys.includes(key), (key) => {
+    if (!settings.keys.includes(key)) settings.keys = [...settings.keys, key];
+    else if (settings.keys.length > 1) settings.keys = settings.keys.filter((k) => k !== key);
+    onChange('keys');
+  });
+
   buttonGroup('optIvShow', [['melodic', 'Na elkaar'], ['harmonic', 'Samen'], ['both', 'Allebei']], (show) => show === settings.ivShow, (show) => {
     settings.ivShow = show;
     onChange('intervals');
