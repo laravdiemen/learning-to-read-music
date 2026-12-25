@@ -51,6 +51,7 @@
   --acc: light-dark(#b0122b, #ff5a6e);
   --ok: light-dark(#17803d, #4ad27c);
   --bad: light-dark(#c4241b, #ff6b5e);
+  --cur: light-dark(#1d5fc4, #6aa9ff); /* noot die aan de beurt is: niet rood of groen, dat betekent fout of goed */
   --key: light-dark(#fff, #f3f2ee);
   --keyb: light-dark(#151515, #0b0b0d);
 }
@@ -399,8 +400,13 @@ input:focus-visible {
 /* Tijdens een ronde geen instellingen of statistiek tussendoor. */
 .timed .nav-right { display: none; }
 
-/* Op tempo: brede balk om verder vooruit te kijken, met de rode speellijn. */
-.tempo #staff { max-width: none; }
+/* Op tempo en melodie: brede balk om verder vooruit te kijken. Op tempo heeft een rode speellijn. */
+.wide #staff { max-width: none; }
+
+/* Melodie lezen: de noot die aan de beurt is. */
+#staff .cur .hd,
+#staff .cur .gl2 { fill: var(--cur); }
+#staff .cur .st { stroke: var(--cur); }
 
 /* Het vak voor de lijn: de noot die daarin staat is aan de beurt. */
 #staff .zone { fill: var(--acc); opacity: .1; }

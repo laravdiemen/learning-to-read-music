@@ -29,6 +29,7 @@ const APP_FILES = [
   'js/hardest.js',
   'js/keyboard.js',
   'js/listen.js',
+  'js/melody.js',
   'js/notes.js',
   'js/quiz.js',
   'js/settings-view.js',

@@ -5,9 +5,7 @@
 
 import { CLEFS, MIDDLE_C, noteName, octave, range } from './notes.js';
 import { settings, save, pool, TEMPOS } from './store.js';
-import { fitView } from './staff.js';
 import { buildKeyboard, pressKey } from './keyboard.js';
-import { nextQuestion, refreshQuestion } from './quiz.js';
 import { startListening, stopListening } from './listen.js';
 import { ensureAudio } from './sound.js';
 
@@ -38,13 +36,22 @@ function renderWarning() {
   document.getElementById('start').disabled = empty;
 }
 
+let onChange = () => {};
+
+/**
+ * handler(kind) na elke wijziging in de noten ('notes') of kruizen en mollen
+ * ('acc'). app.js laat de modus die speelt opnieuw tekenen.
+ */
+export function onSettingsChange(handler) {
+  onChange = handler;
+}
+
 /** De gekozen noten zijn veranderd: alles wat ervan afhangt bijwerken. */
 function notesChanged() {
   save();
   renderWarning();
-  fitView();
   buildKeyboard();
-  refreshQuestion();
+  onChange('notes');
 }
 
 function toggleNote(clef, d, button) {
@@ -99,8 +106,7 @@ export function initSettings() {
   accidentals.addEventListener('change', () => {
     settings.acc = accidentals.checked;
     save();
-    fitView();
-    nextQuestion();
+    onChange('acc');
   });
 
   const sound = document.getElementById('optSound');

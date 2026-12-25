@@ -101,11 +101,8 @@ export function handleKey(m, button) {
   answer(ok, midiName(m, !isCompact()));
 }
 
-function answer(ok, chosenName) {
-  busy = true;
-  const seconds = (performance.now() - startedAt) / 1000;
-  const name = noteName(question.d, question.a);
-
+/** Tel een antwoord mee in de score (ook gebruikt door melody.js). */
+export function tally(ok, seconds) {
   if (ok) {
     totals.ok++;
     totals.streak++;
@@ -114,10 +111,22 @@ function answer(ok, chosenName) {
       totals.time += seconds;
       totals.n++;
     }
-    setFeedback(`${PRAISE[totals.ok % PRAISE.length]} Dat is een ${name}.`, 'ok');
   } else {
     totals.bad++;
     totals.streak = 0;
+  }
+  renderScore();
+}
+
+function answer(ok, chosenName) {
+  busy = true;
+  const seconds = (performance.now() - startedAt) / 1000;
+  const name = noteName(question.d, question.a);
+  tally(ok, seconds);
+
+  if (ok) {
+    setFeedback(`${PRAISE[totals.ok % PRAISE.length]} Dat is een ${name}.`, 'ok');
+  } else {
     const full = isCompact() ? '' : ` (${scientificName(question.d, question.a)})`;
     setFeedback(`Jij koos ${chosenName}. Dit is een ${name}${full}.`, 'bad');
   }
@@ -127,7 +136,6 @@ function answer(ok, chosenName) {
   showKey(m);
   if (!settings.mic) play(m);
   recordAnswer(question, ok);
-  renderScore();
   pending = setTimeout(nextQuestion, ok ? 750 : 2000);
 }
 

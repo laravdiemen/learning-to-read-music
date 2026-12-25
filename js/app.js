@@ -13,12 +13,13 @@
  *   settings-view.js  kaarten en schakelaars om te kiezen wat je oefent
  *   challenge.js      aftelklok en resultaat van de rondes van één minuut
  *   stream.js         "Op tempo": noten die in een tempo voorbij schuiven
+ *   melody.js         "Melodie lezen": een rijtje noten op volgorde spelen
  *
  * Schermen: het startscherm (#home) met tegels per modus, en het
  * oefenscherm (#practice). Het adres eindigt op de modus: #oefenen,
- * #challenge of #tempo; alle modi gebruiken hetzelfde scherm. De rondes van
- * één minuut (challenge en tempo) krijgen de klasse "timed" op body: klok in
- * plaats van score. De instellingen staan in een popup (#setup) die je opent
+ * #melodie, #challenge of #tempo; alle modi gebruiken hetzelfde scherm. De
+ * rondes van één minuut (challenge en tempo) krijgen de klasse "timed" op
+ * body: klok in plaats van score. Melodie en tempo krijgen "wide": een brede balk. De instellingen staan in een popup (#setup) die je opent
  * via de tegel of de knop Instellingen; statistiek en tips in een popup
  * (#stats). Met de terugknop van de browser ga je terug naar het menu.
  */
@@ -26,14 +27,28 @@
 import { resetStats, settings } from './store.js';
 import { fitView } from './staff.js';
 import { buildKeyboard, onKeyPress } from './keyboard.js';
-import { handleKey, nextQuestion, renderScore, resetScore, stopQuiz } from './quiz.js';
+import { handleKey, nextQuestion, refreshQuestion, renderScore, resetScore, stopQuiz } from './quiz.js';
 import { finishChallenge, startTimer, stopTimer } from './challenge.js';
 import { finishStream, startStream, stopStream, streamKey } from './stream.js';
+import { melodyKey, startMelody, stopMelody } from './melody.js';
 import { renderHardest } from './hardest.js';
-import { initSettings, setMic } from './settings-view.js';
+import { initSettings, onSettingsChange, setMic } from './settings-view.js';
 
 // Toetsen en gehoorde noten gaan naar de modus die speelt.
-onKeyPress((m, button) => (currentMode() === 'tempo' ? streamKey : handleKey)(m, button));
+const KEY_HANDLERS = { tempo: streamKey, melodie: melodyKey };
+onKeyPress((m, button) => (KEY_HANDLERS[currentMode()] ?? handleKey)(m, button));
+
+// Andere noten of kruizen en mollen gekozen: de modus die speelt tekent opnieuw.
+// (Tijdens challenge en tempo kun je de instellingen niet openen.)
+onSettingsChange((kind) => {
+  const mode = currentMode();
+  if (mode === 'melodie') startMelody();
+  else if (mode) {
+    fitView();
+    if (kind === 'acc') nextQuestion();
+    else refreshQuestion();
+  }
+});
 
 document.getElementById('reset').addEventListener('click', () => {
   resetStats();
@@ -47,7 +62,7 @@ const setup = document.getElementById('setup');
 const startButton = document.getElementById('start');
 const result = document.getElementById('result');
 
-const MODES = { oefenen: 'Oefenen', challenge: '1 minuut challenge', tempo: 'Op tempo' };
+const MODES = { oefenen: 'Oefenen', melodie: 'Melodie lezen', challenge: '1 minuut challenge', tempo: 'Op tempo' };
 let chosenMode = 'oefenen'; // de aangetikte tegel, tot je op Start tikt
 
 /** De modus uit het adres, of null op het startscherm. */
@@ -62,10 +77,11 @@ function showView() {
   home.hidden = !!mode;
   practice.hidden = !mode;
   document.body.classList.toggle('timed', mode === 'challenge' || mode === 'tempo');
-  document.body.classList.toggle('tempo', mode === 'tempo');
+  document.body.classList.toggle('wide', mode === 'tempo' || mode === 'melodie');
   window.scrollTo(0, 0);
   stopTimer();
   stopStream();
+  stopMelody();
   // Pas tekenen als het oefenscherm zichtbaar is: het klavier en de brede balk meten de breedte.
   if (mode) {
     document.getElementById('modeTitle').textContent = MODES[mode];
@@ -74,6 +90,9 @@ function showView() {
     if (mode === 'tempo') {
       stopQuiz();
       if (startStream()) startTimer(finishStream);
+    } else if (mode === 'melodie') {
+      stopQuiz();
+      startMelody();
     } else {
       fitView();
       nextQuestion();

@@ -12,7 +12,7 @@
 
 import { midi, midiName, noteName } from './notes.js';
 import { settings } from './store.js';
-import { fitView, noteSvg, staffSvg, STAFF_SPAN } from './staff.js';
+import { fitView, noteSvg, staffSvg, STAFF_SPAN, wideWidth } from './staff.js';
 import { clearKeys, isCompact, showKey } from './keyboard.js';
 import { isRight, pickNote, recordAnswer, setFeedback } from './quiz.js';
 import { play } from './sound.js';
@@ -24,8 +24,6 @@ const SPACING = 80;            // afstand tussen twee noten: één tel
 const LINE_X = 110;            // de speellijn, net rechts van de sleutels
 const CLIP_X = 66;             // links hiervan verdwijnen de noten (daar staan de sleutels)
 const LEAD_BEATS = 2;          // zoveel tellen tot de eerste noot bij de lijn is
-const PX_PER_UNIT = 1.4;       // schermpixels per eenheid: bepaalt hoe breed de balk wordt
-const MAX_WIDTH = 1000;
 const KEY_FLASH_MS = 600;
 
 let tape = null;    // de schuivende groep
@@ -39,13 +37,6 @@ let running = false;
 let notes = [];     // alle noten op de band, oudste eerst: { c, d, a, x, el }
 let queue = [];     // de noten die nog gespeeld moeten worden, voorste eerst
 let counts = { ok: 0, bad: 0, missed: 0 };
-
-/** Zo breed dat de noten ongeveer even groot zijn als bij oefenen, maar je verder vooruit ziet. */
-function streamWidth() {
-  // ponytail: breedte vast bij de start; draai je het scherm tijdens een ronde, dan schaalt de balk mee
-  const pixels = svg.getBoundingClientRect().width;
-  return Math.round(Math.min(MAX_WIDTH, Math.max(360, pixels / PX_PER_UNIT)));
-}
 
 function addNote(x) {
   const note = pickNote(notes.at(-1));
@@ -89,7 +80,7 @@ export function startStream() {
     return false;
   }
 
-  width = streamWidth();
+  width = wideWidth();
   fitView(width);
   const [top, bottom] = STAFF_SPAN;
   svg.innerHTML = `${staffSvg()}

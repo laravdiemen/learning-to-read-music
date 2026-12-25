@@ -2,8 +2,8 @@
  * staff.js — Tekent de dubbele notenbalk (viool boven, bas onder) met één
  * noot erop, als SVG. Beide balken staan er altijd, ook als je maar één
  * sleutel oefent; de noot staat op de balk van zijn eigen sleutel.
- * Voor "Op tempo" kan de balk breder (fitView met een breedte) en tekent
- * stream.js zelf noten op elke x met noteSvg.
+ * Voor "Op tempo" en "Melodie lezen" kan de balk breder (fitView met
+ * wideWidth) en tekenen stream.js en melody.js zelf noten op elke x met noteSvg.
  *
  * Posities: "step" is hoeveel halve lijnafstanden de noot boven de onderste
  * lijn staat (0 = onderste lijn, 1 = eerste vak, ... 8 = bovenste lijn).
@@ -17,7 +17,19 @@ const svg = document.getElementById('staff');
 const GAP = 14;      // afstand tussen twee lijnen
 const NOTE_X = 215;  // x van de noot bij oefenen en de challenge
 const NORMAL_WIDTH = 360;
+const PX_PER_UNIT = 1.4; // schermpixels per eenheid bij een brede balk
+const MAX_WIDTH = 1000;
 let width = NORMAL_WIDTH;
+
+/**
+ * Breedte voor een brede balk: de noten ongeveer even groot als bij oefenen,
+ * maar met meer ruimte ernaast. Body moet de klasse "wide" al hebben.
+ */
+export function wideWidth() {
+  // ponytail: breedte vast bij de start; draai je het scherm, dan schaalt de balk mee
+  const pixels = svg.getBoundingClientRect().width;
+  return Math.round(Math.min(MAX_WIDTH, Math.max(NORMAL_WIDTH, pixels / PX_PER_UNIT)));
+}
 const STAFF_GAP = 6 * GAP; // ruimte tussen de twee balken, genoeg voor hulplijnen
 const BOTTOM = {     // y van de onderste lijn per balk
   treble: 150,
