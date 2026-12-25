@@ -19,6 +19,9 @@ const MAX_RUNS = 500; // ponytail: oudste vallen weg; ruim genoeg voor een lijst
 /** De tempo's (noten per minuut) waaruit je kiest bij "Op tempo". */
 export const TEMPOS = [20, 30, 40, 60, 80];
 
+/** Hoe de twee noten van een interval staan: na elkaar, samen (boven elkaar) of allebei door elkaar. */
+export const INTERVAL_SHOWS = ['melodic', 'harmonic', 'both'];
+
 const defaults = {
   on: { treble: true, bass: false },
   sel: { treble: range(28, 32), bass: range(24, 28) },
@@ -26,6 +29,8 @@ const defaults = {
   sound: true,
   mic: false,
   bpm: 30,
+  iv: [2, 3, 4, 5, 6, 7, 8], // intervalgroottes bij "Intervallen" (prime = 1)
+  ivShow: 'both',
 };
 
 export const settings = loadSettings();
@@ -50,6 +55,8 @@ function loadSettings() {
     sound: saved.sound !== false,
     mic: !!saved.mic,
     bpm: TEMPOS.includes(saved.bpm) ? saved.bpm : defaults.bpm,
+    iv: Array.isArray(saved.iv) ? saved.iv.filter((n) => Number.isInteger(n) && n >= 1 && n <= 8) : [...defaults.iv],
+    ivShow: INTERVAL_SHOWS.includes(saved.ivShow) ? saved.ivShow : defaults.ivShow,
   };
 }
 

@@ -34,6 +34,11 @@
           <b>Melodie lezen</b>
           <small>Lees een rijtje noten en speel ze op volgorde, in je eigen tempo.</small>
         </button>
+        <button class="tile" data-mode="intervallen">
+          <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><ellipse class="fill" cx="15" cy="29" rx="6" ry="4.5"/><ellipse class="fill" cx="15" cy="11" rx="6" ry="4.5"/><path d="M26 11h5v18h-5"/></svg>
+          <b>Intervallen</b>
+          <small>Twee noten op de balk: hoe groot is de afstand? Kies het interval met de knoppen.</small>
+        </button>
         <button class="tile" data-mode="challenge">
           <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="13"/><path d="M20 22v-7M20 22l5 3M16 4h8M20 4v5M31 10l2.5-2.5"/></svg>
           <b>1 minuut challenge</b>
@@ -80,6 +85,13 @@
       </div>
     </section>
 
+    <!-- Antwoordknoppen bij Intervallen, in plaats van het klavier (getekend door js/intervals.js) -->
+    <section class="band iv-band">
+      <div class="wrap">
+        <div class="iv-answers" id="ivAnswers" role="group" aria-label="Kies het interval"></div>
+      </div>
+    </section>
+
     <!-- Klavier (wordt getekend door js/keyboard.js) -->
     <section class="band kb-band">
       <div class="wrap" id="kbWrap">
@@ -102,9 +114,17 @@
     <div class="cards" id="cards"></div>
     <p class="warn" id="warn"></p>
     <div class="opts">
-      <div class="opt tempo-opt">
+      <div class="opt mode-opt" data-for="tempo">
         <p>Tempo<small>Hoeveel noten er per minuut langs de rode lijn komen</small></p>
         <div class="pre" id="optBpm" role="group" aria-label="Noten per minuut"></div>
+      </div>
+      <div class="opt mode-opt" data-for="intervallen">
+        <p>Intervallen<small>Welke afstanden je wilt oefenen</small></p>
+        <div class="pre" id="optIv" role="group" aria-label="Intervallen"></div>
+      </div>
+      <div class="opt mode-opt" data-for="intervallen">
+        <p>Weergave<small>De twee noten na elkaar, tegelijk boven elkaar, of allebei door elkaar</small></p>
+        <div class="pre" id="optIvShow" role="group" aria-label="Weergave"></div>
       </div>
       <div class="opt">
         <p>Kruizen en mollen<small>Ook ♯ en ♭ voor de noot, speel je op de zwarte toetsen</small></p>
@@ -114,7 +134,7 @@
         <p>Geluid<small>Speel de noot af na je antwoord</small></p>
         <label class="sw"><input type="checkbox" id="optSound"><i></i></label>
       </div>
-      <div class="opt">
+      <div class="opt opt-mic">
         <p>Luisteren naar je piano<small>Speel de noot op je eigen piano, de microfoon herkent hem. Het klavier op het scherm verdwijnt.</small></p>
         <label class="sw"><input type="checkbox" id="optMic"><i></i></label>
       </div>

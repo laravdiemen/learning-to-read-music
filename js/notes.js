@@ -96,3 +96,26 @@ export function possibleAccidentals(d) {
 
 /** Zelfde toets, als je het octaaf negeert? */
 export const samePitchClass = (m1, m2) => ((m1 - m2) % 12 + 12) % 12 === 0;
+
+/** Namen van de intervallen op afstand: INTERVALS[grootte - 1], prime (1) tot octaaf (8). */
+export const INTERVALS = ['Prime', 'Secunde', 'Terts', 'Kwart', 'Kwint', 'Sext', 'Septiem', 'Octaaf'];
+
+/** Grootte van het interval tussen twee stappen: tel beide noten mee (C-E = terts = 3). */
+export const intervalSize = (d1, d2) => Math.abs(d2 - d1) + 1;
+
+/**
+ * Alle paren noten (zelfde sleutel, laag dan hoog) uit notes ({ c, d }) met
+ * een grootte uit sizes, gegroepeerd per grootte: { 3: [[laag, hoog], ...] }.
+ * Een prime is dezelfde noot twee keer.
+ */
+export function intervalPairs(notes, sizes) {
+  const pairs = {};
+  for (const low of notes) {
+    for (const high of notes) {
+      if (low.c !== high.c || high.d < low.d) continue;
+      const size = intervalSize(low.d, high.d);
+      if (sizes.includes(size)) (pairs[size] ||= []).push([low, high]);
+    }
+  }
+  return pairs;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MIDDLE_C, midi, midiName, noteName, possibleAccidentals, samePitchClass, scientificName } from '../js/notes.js';
+import { INTERVALS, MIDDLE_C, intervalPairs, intervalSize, midi, midiName, noteName, possibleAccidentals, samePitchClass, scientificName } from '../js/notes.js';
 
 test('centrale C is MIDI 60', () => {
   assert.equal(midi(MIDDLE_C, 0), 60);
@@ -27,4 +27,21 @@ test('geen Eis, Bis, Ces of Fes', () => {
 test('zelfde toets ongeacht octaaf', () => {
   assert.ok(samePitchClass(60, 48));
   assert.ok(!samePitchClass(60, 61));
+});
+
+test('intervalgrootte telt beide noten mee', () => {
+  assert.equal(intervalSize(MIDDLE_C, MIDDLE_C), 1);     // prime
+  assert.equal(intervalSize(MIDDLE_C, MIDDLE_C + 2), 3); // C-E terts
+  assert.equal(intervalSize(MIDDLE_C + 4, MIDDLE_C), 5); // G-C omlaag: kwint
+  assert.equal(INTERVALS[intervalSize(MIDDLE_C, MIDDLE_C + 7) - 1], 'Octaaf');
+});
+
+test('intervalPairs: alleen gekozen groottes, binnen één sleutel', () => {
+  const notes = [{ c: 'treble', d: 28 }, { c: 'treble', d: 30 }, { c: 'treble', d: 32 }, { c: 'bass', d: 30 }];
+  const pairs = intervalPairs(notes, [3, 5]);
+  assert.deepEqual(Object.keys(pairs).sort(), ['3', '5']);
+  assert.equal(pairs[3].length, 2); // C-E en E-G in de vioolsleutel, niet met de bas-E
+  assert.deepEqual(pairs[5].map(([l, h]) => [l.d, h.d]), [[28, 32]]);
+  assert.deepEqual(intervalPairs(notes, [8]), {});
+  assert.equal(intervalPairs(notes, [1])[1].length, 4); // prime: elke noot met zichzelf
 });

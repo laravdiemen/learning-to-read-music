@@ -3,7 +3,7 @@
  * schakelaars voor kruizen/mollen, geluid en luisteren via de microfoon.
  */
 
-import { CLEFS, MIDDLE_C, noteName, octave, range } from './notes.js';
+import { CLEFS, INTERVALS, MIDDLE_C, intervalPairs, noteName, octave, range } from './notes.js';
 import { settings, save, pool, TEMPOS } from './store.js';
 import { buildKeyboard, pressKey } from './keyboard.js';
 import { startListening, stopListening } from './listen.js';
@@ -30,17 +30,43 @@ function renderCards() {
   renderWarning();
 }
 
-function renderWarning() {
-  const empty = !pool().length;
-  warning.textContent = empty ? 'Er staan geen noten aan: zet een sleutel aan en kies minstens één noot.' : '';
-  document.getElementById('start').disabled = empty;
+/** Waarschuwing en een uitgeschakelde Start-knop als er niets te oefenen valt. */
+export function renderWarning() {
+  const intervals = document.getElementById('setup').dataset.mode === 'intervallen';
+  const message = !pool().length
+    ? 'Er staan geen noten aan: zet een sleutel aan en kies minstens één noot.'
+    : intervals && !Object.keys(intervalPairs(pool(), settings.iv)).length
+      ? 'Met deze noten en intervallen kan geen interval gemaakt worden: kies meer noten (in dezelfde sleutel) of andere intervallen.'
+      : '';
+  warning.textContent = message;
+  document.getElementById('start').disabled = !!message;
+}
+
+/**
+ * Een rij knoppen om uit te kiezen. options: [waarde, label]; isOn(waarde)
+ * bepaalt welke ingedrukt zijn, pick(waarde) verwerkt een tik.
+ */
+function buttonGroup(id, options, isOn, pick) {
+  const group = document.getElementById(id);
+  const render = () => {
+    group.innerHTML = options.map(([value, label]) => `<button data-v="${value}" aria-pressed="${isOn(value)}">${label}</button>`).join('');
+  };
+  render();
+  group.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    pick(options.find(([value]) => String(value) === button.dataset.v)[0]);
+    save();
+    render();
+  });
 }
 
 let onChange = () => {};
 
 /**
- * handler(kind) na elke wijziging in de noten ('notes') of kruizen en mollen
- * ('acc'). app.js laat de modus die speelt opnieuw tekenen.
+ * handler(kind) na elke wijziging in de noten ('notes'), kruizen en mollen
+ * ('acc') of de intervallen ('intervals'). app.js laat de modus die speelt
+ * opnieuw tekenen.
  */
 export function onSettingsChange(handler) {
   onChange = handler;
@@ -118,17 +144,19 @@ export function initSettings() {
   });
 
   // Tempo voor "Op tempo": vaste keuzes, zodat records per tempo te vergelijken zijn.
-  const tempo = document.getElementById('optBpm');
-  const renderTempo = () => {
-    tempo.innerHTML = TEMPOS.map((bpm) => `<button data-bpm="${bpm}" aria-pressed="${bpm === settings.bpm}">${bpm}</button>`).join('');
-  };
-  renderTempo();
-  tempo.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    settings.bpm = +button.dataset.bpm;
-    save();
-    renderTempo();
+  buttonGroup('optBpm', TEMPOS.map((bpm) => [bpm, bpm]), (bpm) => bpm === settings.bpm, (bpm) => {
+    settings.bpm = bpm;
+  });
+
+  // Intervallen: welke groottes, en hoe ze op de balk staan.
+  buttonGroup('optIv', INTERVALS.map((name, i) => [i + 1, name]), (size) => settings.iv.includes(size), (size) => {
+    settings.iv = settings.iv.includes(size) ? settings.iv.filter((s) => s !== size) : [...settings.iv, size];
+    renderWarning();
+    onChange('intervals');
+  });
+  buttonGroup('optIvShow', [['melodic', 'Na elkaar'], ['harmonic', 'Samen'], ['both', 'Allebei']], (show) => show === settings.ivShow, (show) => {
+    settings.ivShow = show;
+    onChange('intervals');
   });
 
   const mic = document.getElementById('optMic');
@@ -145,7 +173,8 @@ export async function setMic(on) {
   save();
   document.body.classList.toggle('listening', on);
   buildKeyboard();
-  if (!on || document.getElementById('practice').hidden) {
+  // Geen luisteren buiten het oefenscherm, en niet bij Intervallen (daar is geen klavier).
+  if (!on || document.getElementById('practice').hidden || document.body.classList.contains('answers')) {
     stopListening();
     return;
   }

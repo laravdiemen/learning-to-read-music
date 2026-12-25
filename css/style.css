@@ -417,16 +417,65 @@ input:focus-visible {
   stroke-linecap: round;
 }
 
-/* Tempo-keuze in de instellingen alleen bij "Op tempo". */
-.tempo-opt { display: none !important; }
-#setup[data-mode=tempo] .tempo-opt { display: flex !important; }
+/* Instellingen die bij één modus horen (data-for), alleen in die modus. */
+.mode-opt { display: none !important; }
+#setup[data-mode=tempo] [data-for=tempo],
+#setup[data-mode=intervallen] [data-for=intervallen] { display: flex !important; }
 
-.tempo-opt .pre { margin: 0; }
+/* Bij Intervallen is er geen klavier, dus ook niets om naar te luisteren. */
+#setup[data-mode=intervallen] .opt-mic { display: none; }
 
-.tempo-opt .pre button[aria-pressed=true] {
+.mode-opt .pre { margin: 0; }
+
+.mode-opt .pre button[aria-pressed=true] {
   background: var(--ink);
   color: var(--bg);
   border-color: var(--ink);
+}
+
+/* ---------- Intervallen: antwoordknoppen in plaats van het klavier ---------- */
+
+.iv-band { display: none; }
+
+.answers .iv-band {
+  display: block;
+  padding-top: clamp(14px, 2vw, 24px);
+}
+
+.answers .kb-band,
+.answers #hint,
+.answers .mic-note,
+.answers #openStats { display: none; } /* lastigste noten en tips gaan over losse noten */
+
+.iv-answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.iv-answers button {
+  min-height: 56px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.iv-answers button:hover { border-color: var(--ink); }
+
+.iv-answers .hit {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.iv-answers .miss {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
 }
 
 .result { width: min(560px, 100% - 24px); }

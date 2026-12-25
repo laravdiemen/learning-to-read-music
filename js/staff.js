@@ -87,34 +87,73 @@ export function staffSvg() {
  * Eén noot (hulplijnen, stok, kop, voorteken) op x. Met label staat de naam
  * ernaast, binnen beeld gehouden.
  */
-export function noteSvg(question, x, label = false) {
-  const step = question.d - CLEFS[question.c].base;
-  const y = yFor(question.c, step);
-  const ledger = (ly) => `<line class="st" x1="${x - 17}" x2="${x + 17}" y1="${ly}" y2="${ly}"/>`;
-  let note = '';
+const stepOf = (note) => note.d - CLEFS[note.c].base;
 
-  // Hulplijnen onder en boven de balk
-  for (let k = -2; k >= step; k -= 2) note += ledger(yFor(question.c, k));
-  for (let k = 10; k <= step; k += 2) note += ledger(yFor(question.c, k));
+/** Hulplijnen onder en boven de balk voor deze noot, van x1 tot x2. */
+function ledgersSvg(note, x1, x2) {
+  const step = stepOf(note);
+  const ledger = (ly) => `<line class="st" x1="${x1}" x2="${x2}" y1="${ly}" y2="${ly}"/>`;
+  let out = '';
+  for (let k = -2; k >= step; k -= 2) out += ledger(yFor(note.c, k));
+  for (let k = 10; k <= step; k += 2) out += ledger(yFor(note.c, k));
+  return out;
+}
+
+const headSvg = (x, y) => `<ellipse class="hd" cx="${x}" cy="${y}" rx="8.8" ry="6.2" transform="rotate(-22 ${x} ${y})"/>`;
+
+/** Kruis of mol op x (leeg zonder voorteken). */
+const accidentalSvg = (note, x, y) => (note.a
+  ? `<text class="gl gl2" x="${x}" y="${y + (note.a < 0 ? 4 : 0)}" font-size="${GAP * 3}" dominant-baseline="middle">${note.a > 0 ? '♯' : '♭'}</text>`
+  : '');
+
+export function noteSvg(question, x, label = false) {
+  const step = stepOf(question);
+  const y = yFor(question.c, step);
+  let note = ledgersSvg(question, x - 17, x + 17);
 
   // Stok: vanaf de middelste lijn omlaag, daaronder omhoog
   note += step >= 4
     ? `<line class="st" x1="${x - 8}" x2="${x - 8}" y1="${y + 2}" y2="${y + 49}"/>`
     : `<line class="st" x1="${x + 8}" x2="${x + 8}" y1="${y - 2}" y2="${y - 49}"/>`;
 
-  // Nootkop
-  note += `<ellipse class="hd" cx="${x}" cy="${y}" rx="8.8" ry="6.2" transform="rotate(-22 ${x} ${y})"/>`;
-
-  // Kruis of mol
-  if (question.a) {
-    note += `<text class="gl gl2" x="${x - 30}" y="${y + (question.a < 0 ? 4 : 0)}" font-size="${GAP * 3}" dominant-baseline="middle">${question.a > 0 ? '♯' : '♭'}</text>`;
-  }
+  note += headSvg(x, y) + accidentalSvg(question, x - 30, y);
 
   if (label) {
     const labelY = Math.min(view[1] - 6, Math.max(view[0] + 16, y + 5));
     note += `<text class="lbl" x="${x + 30}" y="${labelY}">${noteName(question.d, question.a)} (${scientificName(question.d, question.a)})</text>`;
   }
   return note;
+}
+
+/**
+ * Twee noten tegelijk (zelfde sleutel), met één stok. Bij een secunde staat
+ * de hoogste kop rechts ernaast, anders zouden ze over elkaar vallen.
+ */
+function chordSvg(notes, x) {
+  const [low, high] = [...notes].sort((p, q) => p.d - q.d);
+  const yLow = yFor(low.c, stepOf(low));
+  const yHigh = yFor(high.c, stepOf(high));
+  const second = high.d - low.d === 1;
+  const stemUp = second || (stepOf(low) + stepOf(high)) / 2 < 4;
+  const xHigh = second ? x + 17 : x;
+
+  let out = ledgersSvg(low, x - 17, x + 17) + ledgersSvg(high, x - 17, xHigh + 17);
+  out += stemUp
+    ? `<line class="st" x1="${x + 8}" x2="${x + 8}" y1="${yLow - 2}" y2="${yHigh - 49}"/>`
+    : `<line class="st" x1="${x - 8}" x2="${x - 8}" y1="${yHigh + 2}" y2="${yLow + 49}"/>`;
+  out += headSvg(x, yLow) + headSvg(xHigh, yHigh);
+  // Twee voortekens naast elkaar, anders botsen ze.
+  out += accidentalSvg(high, x - 30, yHigh) + accidentalSvg(low, x - (high.a ? 50 : 30), yLow);
+  return out;
+}
+
+/**
+ * Tekent een interval: { first, second, harmonic }. Na elkaar (melodisch)
+ * of tegelijk boven elkaar (harmonisch). state: leeg, 'ok' of 'bad'.
+ */
+export function drawInterval({ first, second, harmonic }, state = '') {
+  const body = harmonic ? chordSvg([first, second], NOTE_X) : noteSvg(first, NOTE_X - 45) + noteSvg(second, NOTE_X + 45);
+  svg.innerHTML = `${staffSvg()}<g class="nt ${state}">${body}</g>`;
 }
 
 /**

@@ -48,13 +48,14 @@ export function pickNote(previous) {
   let i = 0;
   while ((r -= weights[i]) > 0 && i < notes.length - 1) i++;
 
-  const note = notes[i];
-  let a = 0;
-  if (settings.acc && Math.random() < ACCIDENTAL_CHANCE) {
-    const options = possibleAccidentals(note.d);
-    if (options.length) a = options[Math.floor(Math.random() * options.length)];
-  }
-  return { ...note, a };
+  return { ...notes[i], a: randomAccidental(notes[i].d) };
+}
+
+/** Een willekeurig kruis of mol voor stap d als die aan staan, anders 0. */
+export function randomAccidental(d) {
+  if (!settings.acc || Math.random() >= ACCIDENTAL_CHANCE) return 0;
+  const options = possibleAccidentals(d);
+  return options.length ? options[Math.floor(Math.random() * options.length)] : 0;
 }
 
 /** Is toets m goed voor deze noot? Op het compacte klavier telt alleen de naam. */

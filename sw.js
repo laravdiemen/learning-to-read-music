@@ -27,6 +27,7 @@ const APP_FILES = [
   'js/app.js',
   'js/challenge.js',
   'js/hardest.js',
+  'js/intervals.js',
   'js/keyboard.js',
   'js/listen.js',
   'js/melody.js',

@@ -14,12 +14,14 @@
  *   challenge.js      aftelklok en resultaat van de rondes van één minuut
  *   stream.js         "Op tempo": noten die in een tempo voorbij schuiven
  *   melody.js         "Melodie lezen": een rijtje noten op volgorde spelen
+ *   intervals.js      "Intervallen": de afstand tussen twee noten kiezen
  *
  * Schermen: het startscherm (#home) met tegels per modus, en het
  * oefenscherm (#practice). Het adres eindigt op de modus: #oefenen,
- * #melodie, #challenge of #tempo; alle modi gebruiken hetzelfde scherm. De
- * rondes van één minuut (challenge en tempo) krijgen de klasse "timed" op
- * body: klok in plaats van score. Melodie en tempo krijgen "wide": een brede balk. De instellingen staan in een popup (#setup) die je opent
+ * #melodie, #intervallen, #challenge of #tempo; alle modi gebruiken hetzelfde
+ * scherm. De rondes van één minuut (challenge en tempo) krijgen de klasse
+ * "timed" op body: klok in plaats van score. Melodie en tempo krijgen "wide":
+ * een brede balk. Intervallen krijgt "answers": knoppen in plaats van het klavier. De instellingen staan in een popup (#setup) die je opent
  * via de tegel of de knop Instellingen; statistiek en tips in een popup
  * (#stats). Met de terugknop van de browser ga je terug naar het menu.
  */
@@ -31,8 +33,9 @@ import { handleKey, nextQuestion, refreshQuestion, renderScore, resetScore, stop
 import { finishChallenge, startTimer, stopTimer } from './challenge.js';
 import { finishStream, startStream, stopStream, streamKey } from './stream.js';
 import { melodyKey, startMelody, stopMelody } from './melody.js';
+import { nextInterval, stopIntervals } from './intervals.js';
 import { renderHardest } from './hardest.js';
-import { initSettings, onSettingsChange, setMic } from './settings-view.js';
+import { initSettings, onSettingsChange, renderWarning, setMic } from './settings-view.js';
 
 // Toetsen en gehoorde noten gaan naar de modus die speelt.
 const KEY_HANDLERS = { tempo: streamKey, melodie: melodyKey };
@@ -43,7 +46,8 @@ onKeyPress((m, button) => (KEY_HANDLERS[currentMode()] ?? handleKey)(m, button))
 onSettingsChange((kind) => {
   const mode = currentMode();
   if (mode === 'melodie') startMelody();
-  else if (mode) {
+  else if (mode === 'intervallen') nextInterval();
+  else if (mode && kind !== 'intervals') {
     fitView();
     if (kind === 'acc') nextQuestion();
     else refreshQuestion();
@@ -62,7 +66,13 @@ const setup = document.getElementById('setup');
 const startButton = document.getElementById('start');
 const result = document.getElementById('result');
 
-const MODES = { oefenen: 'Oefenen', melodie: 'Melodie lezen', challenge: '1 minuut challenge', tempo: 'Op tempo' };
+const MODES = {
+  oefenen: 'Oefenen',
+  melodie: 'Melodie lezen',
+  intervallen: 'Intervallen',
+  challenge: '1 minuut challenge',
+  tempo: 'Op tempo',
+};
 let chosenMode = 'oefenen'; // de aangetikte tegel, tot je op Start tikt
 
 /** De modus uit het adres, of null op het startscherm. */
@@ -78,10 +88,12 @@ function showView() {
   practice.hidden = !mode;
   document.body.classList.toggle('timed', mode === 'challenge' || mode === 'tempo');
   document.body.classList.toggle('wide', mode === 'tempo' || mode === 'melodie');
+  document.body.classList.toggle('answers', mode === 'intervallen');
   window.scrollTo(0, 0);
   stopTimer();
   stopStream();
   stopMelody();
+  stopIntervals();
   // Pas tekenen als het oefenscherm zichtbaar is: het klavier en de brede balk meten de breedte.
   if (mode) {
     document.getElementById('modeTitle').textContent = MODES[mode];
@@ -93,6 +105,9 @@ function showView() {
     } else if (mode === 'melodie') {
       stopQuiz();
       startMelody();
+    } else if (mode === 'intervallen') {
+      stopQuiz();
+      nextInterval();
     } else {
       fitView();
       nextQuestion();
@@ -113,7 +128,8 @@ function goHome() {
 
 function openSetup() {
   startButton.textContent = practice.hidden ? 'Start' : 'Klaar';
-  setup.dataset.mode = practice.hidden ? chosenMode : currentMode(); // tempo-keuze alleen bij "Op tempo"
+  setup.dataset.mode = practice.hidden ? chosenMode : currentMode(); // opties die bij één modus horen
+  renderWarning(); // bijvoorbeeld: bij Intervallen geen paar mogelijk
   setup.showModal();
 }
 
