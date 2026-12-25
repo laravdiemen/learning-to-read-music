@@ -39,6 +39,11 @@
           <b>Intervallen</b>
           <small>Twee noten op de balk: hoe groot is de afstand? Kies het interval met de knoppen.</small>
         </button>
+        <button class="tile" data-mode="akkoorden">
+          <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><ellipse class="fill" cx="15" cy="32" rx="6" ry="4.5"/><ellipse class="fill" cx="15" cy="21" rx="6" ry="4.5"/><ellipse class="fill" cx="15" cy="10" rx="6" ry="4.5"/><path d="M21 31V4"/></svg>
+          <b>Akkoorden</b>
+          <small>Drie noten boven elkaar: welk akkoord is het? Kies de grondtoon en of het majeur of mineur is.</small>
+        </button>
         <button class="tile" data-mode="overleven">
           <svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33S6 24.5 6 15a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 9.5-14 18-14 18z"/></svg>
           <b>Overleven</b>
@@ -68,6 +73,7 @@
           <button class="nav-btn" id="toHome">← Menu</button>
           <div class="nav-right">
             <button class="nav-btn" id="openStats">Statistiek en tips</button>
+            <button class="nav-btn" id="openChordTips">Uitleg</button>
             <button class="nav-btn" id="openSetup">Instellingen</button>
           </div>
         </nav>
@@ -92,10 +98,11 @@
       </div>
     </section>
 
-    <!-- Antwoordknoppen bij Intervallen, in plaats van het klavier (getekend door js/intervals.js) -->
+    <!-- Antwoordknoppen bij Intervallen en Akkoorden, in plaats van het klavier (js/intervals.js, js/chords.js) -->
     <section class="band iv-band">
       <div class="wrap">
         <div class="iv-answers" id="ivAnswers" role="group" aria-label="Kies het interval"></div>
+        <div class="chord-answers" id="chordAnswers"></div>
       </div>
     </section>
 
@@ -137,7 +144,11 @@
         <p>Weergave<small>De twee noten na elkaar, tegelijk boven elkaar, of allebei door elkaar</small></p>
         <div class="pre" id="optIvShow" role="group" aria-label="Weergave"></div>
       </div>
-      <div class="opt">
+      <div class="opt mode-opt" data-for="akkoorden">
+        <p>Kruizen en mollen<small>Akkoorden ook majeur, mineur of diminished maken met ♯ en ♭, zoals D majeur (D–Fis–A). Dan zie je de soort niet meer aan de grondtoon.</small></p>
+        <label class="sw"><input type="checkbox" id="optChordAcc"><i></i></label>
+      </div>
+      <div class="opt opt-acc">
         <p>Kruizen en mollen<small>Ook ♯ en ♭ voor de noot, speel je op de zwarte toetsen</small></p>
         <label class="sw"><input type="checkbox" id="optAcc"><i></i></label>
       </div>
@@ -173,6 +184,29 @@
         <button class="reset" id="reset">Score en statistiek wissen</button>
       </div>
     </div>
+  </dialog>
+
+  <!-- Uitleg bij Akkoorden: hoe majeur, mineur en diminished zijn opgebouwd -->
+  <dialog id="chordTips" class="setup tips" aria-labelledby="chordTipsTitle">
+    <div class="setup-head">
+      <h2 id="chordTipsTitle" tabindex="-1" autofocus>Akkoorden opbouwen</h2>
+      <button class="close" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <p class="sub">Een akkoord in grondligging bestaat uit drie noten met steeds een terts ertussen: de grondtoon (onderaan), de terts en de kwint. Op de balk ziet het eruit als een sneeuwpop: drie lijnen of drie vakken op een rij. Het verschil tussen de soorten zit in de afstanden, geteld in halve tonen.</p>
+    <ul class="tips-list">
+      <li><b>Majeur</b> = grote terts (4) + kleine terts (3). Bijvoorbeeld C–E–G. Klinkt vrolijk en open.</li>
+      <li><b>Mineur</b> = kleine terts (3) + grote terts (4). Bijvoorbeeld A–C–E. Klinkt droeviger.</li>
+      <li><b>Diminished</b> = kleine terts (3) + kleine terts (3). Bijvoorbeeld B–D–F. Klinkt gespannen, alsof het nog niet af is.</li>
+    </ul>
+    <h3>Op de witte toetsen</h3>
+    <ul class="tips-list">
+      <li><b>C, F en G</b> zijn majeur, <b>D, E en A</b> zijn mineur, <b>B</b> is diminished.</li>
+      <li>Truc: tussen E en F en tussen B en C zit geen zwarte toets, daar is de stap maar een halve toon. Zit E–F of B–C tussen de grondtoon en de terts, dan is het mineur (of bij B diminished).</li>
+    </ul>
+    <h3>Met kruizen en mollen</h3>
+    <ul class="tips-list">
+      <li>Een ♯ maakt een noot een halve toon hoger, een ♭ een halve toon lager. Kijk dus naar de terts en de kwint: D–F–A is mineur, maar D–<b>Fis</b>–A is majeur. C–E–G is majeur, maar C–<b>Es</b>–G is mineur.</li>
+    </ul>
   </dialog>
 
   <!-- Resultaat van de challenge (gevuld door js/challenge.js) -->

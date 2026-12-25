@@ -137,3 +137,36 @@ export function keyAccidental(count, d) {
   if (count < 0 && FLAT_ORDER.slice(0, -count).includes(index)) return -1;
   return 0;
 }
+
+/** Soorten drieklanken bij "Akkoorden". */
+export const CHORD_TYPES = ['majeur', 'mineur', 'diminished'];
+
+/**
+ * Soort van de drieklank in grondligging op stap d (witte toetsen): grote
+ * terts (4 halve tonen) is majeur; kleine terts met reine kwint (7) mineur;
+ * kleine terts met verminderde kwint (6) diminished.
+ */
+export function triadType(d) {
+  const root = midi(d, 0);
+  if (midi(d + 2, 0) - root === 4) return 'majeur';
+  return midi(d + 4, 0) - root === 7 ? 'mineur' : 'diminished';
+}
+
+const TRIAD_SEMITONES = { majeur: [4, 7], mineur: [3, 7], diminished: [3, 6] }; // terts, kwint
+
+/**
+ * De drieklank van soort type op witte grondtoon d, met de kruizen of mollen
+ * die nodig zijn: [{ d, a }, terts, kwint]. Null als er een rare noot nodig
+ * is (Ces, Fes, Eis, Bis of een dubbel kruis/mol), zoals bij F diminished.
+ */
+export function spellTriad(d, type) {
+  const root = midi(d, 0);
+  const notes = [{ d, a: 0 }];
+  const [third, fifth] = TRIAD_SEMITONES[type];
+  for (const [step, semitones] of [[2, third], [4, fifth]]) {
+    const a = root + semitones - midi(d + step, 0);
+    if (a !== 0 && !possibleAccidentals(d + step).includes(a)) return null;
+    notes.push({ d: d + step, a });
+  }
+  return notes;
+}

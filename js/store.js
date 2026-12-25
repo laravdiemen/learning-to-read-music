@@ -32,6 +32,7 @@ const defaults = {
   iv: [2, 3, 4, 5, 6, 7, 8], // intervalgroottes bij "Intervallen" (prime = 1)
   ivShow: 'both',
   keys: ['C'], // toonsoorten bij "Melodie lezen"; elk rijtje krijgt er willekeurig een
+  chordAcc: false, // bij "Akkoorden": ook akkoorden met kruizen en mollen
 };
 
 export const settings = loadSettings();
@@ -59,6 +60,7 @@ function loadSettings() {
     iv: Array.isArray(saved.iv) ? saved.iv.filter((n) => Number.isInteger(n) && n >= 1 && n <= 8) : [...defaults.iv],
     ivShow: INTERVAL_SHOWS.includes(saved.ivShow) ? saved.ivShow : defaults.ivShow,
     keys: validKeys(saved.keys),
+    chordAcc: !!saved.chordAcc,
   };
 }
 

@@ -16,6 +16,7 @@
  *   melody.js         "Melodie lezen": een rijtje noten op volgorde spelen
  *   intervals.js      "Intervallen": de afstand tussen twee noten kiezen
  *   survival.js       "Overleven": drie levens en steeds minder tijd per noot
+ *   chords.js         "Akkoorden": grondtoon en soort van een drieklank kiezen
  *
  * Schermen: het startscherm (#home) met tegels per modus, en het
  * oefenscherm (#practice). Het adres eindigt op de modus: #oefenen,
@@ -23,7 +24,8 @@
  * scherm. De rondes van één minuut (challenge en tempo) krijgen de klasse
  * "timed" op body: klok in plaats van score. Melodie en tempo krijgen "wide":
  * een brede balk. Intervallen krijgt "answers": knoppen in plaats van het
- * klavier. Overleven krijgt "survival": levens in plaats van score. De instellingen staan in een popup (#setup) die je opent
+ * klavier; Akkoorden krijgt daarbij ook "chords" (andere knoppen). Overleven
+ * krijgt "survival": levens in plaats van score. De instellingen staan in een popup (#setup) die je opent
  * via de tegel of de knop Instellingen; statistiek en tips in een popup
  * (#stats). Met de terugknop van de browser ga je terug naar het menu.
  */
@@ -37,6 +39,7 @@ import { finishStream, startStream, stopStream, streamKey } from './stream.js';
 import { melodyKey, startMelody, stopMelody } from './melody.js';
 import { nextInterval, stopIntervals } from './intervals.js';
 import { startSurvival, stopSurvival } from './survival.js';
+import { nextChord, stopChords } from './chords.js';
 import { renderHardest } from './hardest.js';
 import { initSettings, onSettingsChange, renderWarning, setMic } from './settings-view.js';
 
@@ -50,7 +53,8 @@ onSettingsChange((kind) => {
   const mode = currentMode();
   if (mode === 'melodie') startMelody();
   else if (mode === 'intervallen') nextInterval();
-  else if (mode && kind !== 'intervals' && kind !== 'keys') {
+  else if (mode === 'akkoorden') nextChord();
+  else if (mode && !['intervals', 'keys', 'chords'].includes(kind)) {
     fitView();
     if (kind === 'acc') nextQuestion();
     else refreshQuestion();
@@ -73,6 +77,7 @@ const MODES = {
   oefenen: 'Oefenen',
   melodie: 'Melodie lezen',
   intervallen: 'Intervallen',
+  akkoorden: 'Akkoorden',
   overleven: 'Overleven',
   challenge: '1 minuut challenge',
   tempo: 'Op tempo',
@@ -92,7 +97,8 @@ function showView() {
   practice.hidden = !mode;
   document.body.classList.toggle('timed', mode === 'challenge' || mode === 'tempo');
   document.body.classList.toggle('wide', mode === 'tempo' || mode === 'melodie');
-  document.body.classList.toggle('answers', mode === 'intervallen');
+  document.body.classList.toggle('answers', mode === 'intervallen' || mode === 'akkoorden');
+  document.body.classList.toggle('chords', mode === 'akkoorden');
   document.body.classList.toggle('survival', mode === 'overleven');
   window.scrollTo(0, 0);
   stopTimer();
@@ -100,6 +106,7 @@ function showView() {
   stopMelody();
   stopIntervals();
   stopSurvival();
+  stopChords();
   // Pas tekenen als het oefenscherm zichtbaar is: het klavier en de brede balk meten de breedte.
   if (mode) {
     document.getElementById('modeTitle').textContent = MODES[mode];
@@ -114,6 +121,9 @@ function showView() {
     } else if (mode === 'intervallen') {
       stopQuiz();
       nextInterval();
+    } else if (mode === 'akkoorden') {
+      stopQuiz();
+      nextChord();
     } else {
       fitView();
       if (mode === 'overleven') startSurvival(); // vóór de eerste vraag: die start de klok
@@ -148,6 +158,7 @@ for (const tile of document.querySelectorAll('.tile')) {
 }
 document.getElementById('openSetup').addEventListener('click', openSetup);
 document.getElementById('openStats').addEventListener('click', () => document.getElementById('stats').showModal());
+document.getElementById('openChordTips').addEventListener('click', () => document.getElementById('chordTips').showModal());
 for (const button of document.querySelectorAll('dialog .close')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }

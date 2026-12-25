@@ -421,10 +421,13 @@ input:focus-visible {
 .mode-opt { display: none !important; }
 #setup[data-mode=tempo] [data-for=tempo],
 #setup[data-mode=intervallen] [data-for=intervallen],
-#setup[data-mode=melodie] [data-for=melodie] { display: flex !important; }
+#setup[data-mode=melodie] [data-for=melodie],
+#setup[data-mode=akkoorden] [data-for=akkoorden] { display: flex !important; }
 
-/* Bij Intervallen is er geen klavier, dus ook niets om naar te luisteren. */
-#setup[data-mode=intervallen] .opt-mic { display: none; }
+/* Bij Intervallen en Akkoorden is er geen klavier, dus ook niets om naar te luisteren. */
+#setup[data-mode=intervallen] .opt-mic,
+#setup[data-mode=akkoorden] .opt-mic,
+#setup[data-mode=akkoorden] .opt-acc { display: none; } /* akkoorden hebben hun eigen schakelaar */
 
 .mode-opt .pre { margin: 0; }
 
@@ -470,7 +473,7 @@ input:focus-visible {
   border-radius: 3px;
 }
 
-/* ---------- Intervallen: antwoordknoppen in plaats van het klavier ---------- */
+/* ---------- Intervallen en akkoorden: antwoordknoppen in plaats van het klavier ---------- */
 
 .iv-band { display: none; }
 
@@ -484,6 +487,56 @@ input:focus-visible {
 .answers .mic-note,
 .answers #openStats { display: none; } /* lastigste noten en tips gaan over losse noten */
 
+.chords .iv-answers,
+.chord-answers { display: none; }
+
+/* Uitleg-knop en -popup alleen bij Akkoorden (daar is "Statistiek en tips" verborgen). */
+#openChordTips { display: none; }
+.chords #openChordTips { display: inline-block; }
+
+.setup.tips { width: min(640px, 100% - 24px); }
+
+.tips h3 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  font-size: 19px;
+  margin: 18px 0 6px;
+}
+
+.tips-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.chords .chord-answers {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.chord-row > span {
+  display: block;
+  color: var(--mute);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.chord-row > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 8px;
+}
+
+/* Gekozen maar nog niet nagekeken: blauw, net als de noot die aan de beurt is. */
+.chord-answers button[aria-pressed=true]:not(.hit, .miss) {
+  background: var(--cur);
+  border-color: var(--cur);
+  color: #fff;
+}
+
 .iv-answers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -492,7 +545,8 @@ input:focus-visible {
   margin: 0 auto;
 }
 
-.iv-answers button {
+.iv-answers button,
+.chord-answers button {
   min-height: 56px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
@@ -501,15 +555,18 @@ input:focus-visible {
   font-weight: 600;
 }
 
-.iv-answers button:hover { border-color: var(--ink); }
+.iv-answers button:hover,
+.chord-answers button:hover { border-color: var(--ink); }
 
-.iv-answers .hit {
+.iv-answers .hit,
+.chord-answers .hit {
   background: var(--ok);
   border-color: var(--ok);
   color: #fff;
 }
 
-.iv-answers .miss {
+.iv-answers .miss,
+.chord-answers .miss {
   background: var(--bad);
   border-color: var(--bad);
   color: #fff;

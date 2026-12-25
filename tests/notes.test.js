@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { INTERVALS, MIDDLE_C, intervalPairs, intervalSize, keyAccidental, midi, midiName, noteName, possibleAccidentals, samePitchClass, scientificName } from '../js/notes.js';
+import { INTERVALS, MIDDLE_C, intervalPairs, intervalSize, keyAccidental, spellTriad, triadType, midi, midiName, noteName, possibleAccidentals, samePitchClass, scientificName } from '../js/notes.js';
 
 test('centrale C is MIDI 60', () => {
   assert.equal(midi(MIDDLE_C, 0), 60);
@@ -58,4 +58,20 @@ test('voortekening: welke noten worden kruis of mol', () => {
   assert.equal(keyAccidental(-1, B4), -1);     // F groot: Bes
   assert.equal(keyAccidental(-1, E4), 0);
   assert.equal(keyAccidental(-3, E4 + 3), -1); // Es groot: As
+});
+
+test('drieklanken op de witte toetsen: majeur, mineur, diminished', () => {
+  const types = [0, 1, 2, 3, 4, 5, 6].map((i) => triadType(MIDDLE_C + i));
+  assert.deepEqual(types, ['majeur', 'mineur', 'mineur', 'majeur', 'majeur', 'mineur', 'diminished']); // C d e F G a b°
+  assert.equal(triadType(MIDDLE_C - 7), 'majeur'); // ook in een ander octaaf
+});
+
+test('drieklank spellen met kruizen en mollen', () => {
+  const names = (notes) => notes.map((n) => noteName(n.d, n.a)).join('-');
+  const D = MIDDLE_C + 1;
+  assert.equal(names(spellTriad(D, 'majeur')), 'D-Fis-A');
+  assert.equal(names(spellTriad(MIDDLE_C, 'mineur')), 'C-Es-G');
+  assert.equal(names(spellTriad(MIDDLE_C + 6, 'diminished')), 'B-D-F'); // zonder voortekens
+  assert.equal(names(spellTriad(MIDDLE_C + 6, 'majeur')), 'B-Dis-Fis');
+  assert.equal(spellTriad(MIDDLE_C + 3, 'diminished'), null); // F-As-Ces: Ces doet niet mee
 });

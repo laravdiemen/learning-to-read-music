@@ -45,18 +45,21 @@ let view = [55, 190]; // zichtbaar stuk: [boven, onder]
  * Past de hoogte van de tekening aan op de gekozen noten, zodat hulplijnen
  * en stokken altijd in beeld zijn, maar er geen onnodige lege ruimte is.
  */
-export function fitView(newWidth = NORMAL_WIDTH) {
+export function fitView(newWidth = NORMAL_WIDTH, reach = 0) {
   width = newWidth;
   const accidentalRoom = settings.acc ? 6 : 0;
   let top = TOP - 27;
   let bottom = BOTTOM.bass + 25;
 
+  // reach: zoveel stappen boven elke gekozen noot kan er ook een noot komen (akkoorden).
   for (const note of pool()) {
-    const step = note.d - CLEFS[note.c].base;
-    const y = yFor(note.c, step);
-    const stemUp = step < 4;
-    top = Math.min(top, y - (stemUp ? 52 : 9) - accidentalRoom);
-    bottom = Math.max(bottom, y + (stemUp ? 9 : 52) + accidentalRoom);
+    for (const extra of reach ? [0, reach] : [0]) {
+      const step = note.d + extra - CLEFS[note.c].base;
+      const y = yFor(note.c, step);
+      const stemUp = step < 4;
+      top = Math.min(top, y - (stemUp ? 52 : 9) - accidentalRoom);
+      bottom = Math.max(bottom, y + (stemUp ? 9 : 52) + accidentalRoom);
+    }
   }
 
   view = [top - 6, bottom + 6];
@@ -155,25 +158,37 @@ export function signatureSvg(count) {
 }
 
 /**
- * Twee noten tegelijk (zelfde sleutel), met één stok. Bij een secunde staat
- * de hoogste kop rechts ernaast, anders zouden ze over elkaar vallen.
+ * Noten tegelijk (zelfde sleutel), met één stok. Bij een secunde staat de
+ * hogere kop rechts ernaast, anders zouden ze over elkaar vallen.
  */
 function chordSvg(notes, x) {
-  const [low, high] = [...notes].sort((p, q) => p.d - q.d);
-  const yLow = yFor(low.c, stepOf(low));
-  const yHigh = yFor(high.c, stepOf(high));
-  const second = high.d - low.d === 1;
-  const stemUp = second || (stepOf(low) + stepOf(high)) / 2 < 4;
-  const xHigh = second ? x + 17 : x;
+  const sorted = [...notes].sort((p, q) => p.d - q.d);
+  const steps = sorted.map(stepOf);
+  const ys = sorted.map((note, i) => yFor(note.c, steps[i]));
+  const xs = sorted.map(() => x);
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].d - sorted[i - 1].d === 1 && xs[i - 1] === x) xs[i] = x + 17;
+  }
+  const stemUp = xs.some((hx) => hx !== x) || (steps[0] + steps.at(-1)) / 2 < 4;
 
-  let out = ledgersSvg(low, x - 17, x + 17) + ledgersSvg(high, x - 17, xHigh + 17);
+  let out = sorted.map((note, i) => ledgersSvg(note, x - 17, xs[i] + 17)).join('');
   out += stemUp
-    ? `<line class="st" x1="${x + 8}" x2="${x + 8}" y1="${yLow - 2}" y2="${yHigh - 49}"/>`
-    : `<line class="st" x1="${x - 8}" x2="${x - 8}" y1="${yHigh + 2}" y2="${yLow + 49}"/>`;
-  out += headSvg(x, yLow) + headSvg(xHigh, yHigh);
-  // Twee voortekens naast elkaar, anders botsen ze.
-  out += accidentalSvg(high, x - 30, yHigh) + accidentalSvg(low, x - (high.a ? 50 : 30), yLow);
+    ? `<line class="st" x1="${x + 8}" x2="${x + 8}" y1="${ys[0] - 2}" y2="${ys.at(-1) - 49}"/>`
+    : `<line class="st" x1="${x - 8}" x2="${x - 8}" y1="${ys.at(-1) + 2}" y2="${ys[0] + 49}"/>`;
+  out += sorted.map((note, i) => headSvg(xs[i], ys[i])).join('');
+  // Voortekens van boven naar beneden steeds verder naar links, anders botsen ze.
+  let accidentalX = x - 30;
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    if (!sorted[i].a) continue;
+    out += accidentalSvg(sorted[i], accidentalX, ys[i]);
+    accidentalX -= 20;
+  }
   return out;
+}
+
+/** Tekent een akkoord (noten tegelijk, zelfde sleutel). state: leeg, 'ok' of 'bad'. */
+export function drawChord(notes, state = '') {
+  svg.innerHTML = `${staffSvg()}<g class="nt ${state}">${chordSvg(notes, NOTE_X)}</g>`;
 }
 
 /**

@@ -65,7 +65,8 @@ let onChange = () => {};
 
 /**
  * handler(kind) na elke wijziging in de noten ('notes'), kruizen en mollen
- * ('acc'), de intervallen ('intervals') of de toonsoorten ('keys'). app.js
+ * ('acc'), de intervallen ('intervals'), de toonsoorten ('keys') of de
+ * akkoorden ('chords'). app.js
  * laat de modus die speelt opnieuw tekenen.
  */
 export function onSettingsChange(handler) {
@@ -165,6 +166,14 @@ export function initSettings() {
   buttonGroup('optIvShow', [['melodic', 'Na elkaar'], ['harmonic', 'Samen'], ['both', 'Allebei']], (show) => show === settings.ivShow, (show) => {
     settings.ivShow = show;
     onChange('intervals');
+  });
+
+  const chordAcc = document.getElementById('optChordAcc');
+  chordAcc.checked = settings.chordAcc;
+  chordAcc.addEventListener('change', () => {
+    settings.chordAcc = chordAcc.checked;
+    save();
+    onChange('chords');
   });
 
   const mic = document.getElementById('optMic');
